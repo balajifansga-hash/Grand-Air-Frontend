@@ -1,12 +1,15 @@
 import React, { useState, useMemo } from 'react';
-import { ProductUnit, ManufacturingBatch, Product } from '../types';
+import { ProductUnit, ManufacturingBatch, Product, StickerVariant } from '../types';
 import { QRLabelCard } from '../components/QRLabelCard';
 import { 
   Printer, 
   Search, 
   QrCode, 
   Sparkles, 
-  FileSpreadsheet
+  FileSpreadsheet,
+  ShieldCheck,
+  Gift,
+  Layers
 } from 'lucide-react';
 
 interface QRStationViewProps {
@@ -26,6 +29,7 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
   onNavigateToVerify,
   onOpenProduce
 }) => {
+  const [stickerType, setStickerType] = useState<StickerVariant>('customer');
   const [searchQuery, setSearchQuery] = useState('');
   const [batchFilter, setBatchFilter] = useState<string>(selectedBatchFilter || 'all');
   const [productFilter, setProductFilter] = useState<string>('all');
@@ -82,7 +86,9 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
       'Sweep (mm)',
       'RPM',
       'Power (W)',
-      'Color'
+      'Color',
+      'Customer QR Payload',
+      'Electrician QR Payload'
     ];
 
     const rows = filteredUnits.map(u => [
@@ -99,7 +105,9 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
       u.specsSnapshot.sweepMm,
       u.specsSnapshot.rpm,
       u.specsSnapshot.powerWatts,
-      `"${u.specsSnapshot.color}"`
+      `"${u.specsSnapshot.color}"`,
+      `"${u.serialNumber}#CUSTOMER"`,
+      `"${u.serialNumber}#ELECTRICIAN"`
     ]);
 
     const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
@@ -112,6 +120,8 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
     document.body.removeChild(link);
   };
 
+  const totalLabelCount = stickerType === 'both' ? filteredUnits.length * 2 : filteredUnits.length;
+
   return (
     <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       {/* Header (Hidden on Print) */}
@@ -119,13 +129,15 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
         <div>
           <div className="flex items-center gap-2 text-blue-600 text-xs font-bold uppercase tracking-wider">
             <QrCode className="w-4 h-4" />
-            <span>Label Management & Sticker Printing Station</span>
+            <span>Dual QR Label Management & Sticker Printing Station</span>
           </div>
           <h1 className="text-2xl font-black text-slate-900 mt-1">
-            Manufactured Product QR Codes ({filteredUnits.length} Units)
+            {stickerType === 'customer' && `Customer Box Warranty Stickers (${filteredUnits.length} Units)`}
+            {stickerType === 'electrician' && `Electrician ₹50 Cashback Vouchers (${filteredUnits.length} Units)`}
+            {stickerType === 'both' && `All Dual Sticker Sets (${filteredUnits.length * 2} Labels for ${filteredUnits.length} Units)`}
           </h1>
           <p className="text-slate-500 text-sm mt-1">
-            Browse, inspect, and mass-print individual sticker labels with unique serialized QR codes for fan boxes and warranty registration.
+            Print separate outer-box customer warranty stickers and inside-box electrician ₹50 cashback vouchers.
           </p>
         </div>
 
@@ -133,7 +145,7 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
         <div className="flex items-center flex-wrap gap-2.5">
           <button
             onClick={handleExportCSV}
-            className="flex items-center gap-2 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold shadow-sm transition-all"
+            className="flex items-center gap-2 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold shadow-xs transition-all"
             title="Export filtered records as CSV"
           >
             <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
@@ -143,16 +155,74 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
           <button
             onClick={handlePrintAll}
             disabled={filteredUnits.length === 0}
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-500/20 transition-all disabled:opacity-50"
+            className={`flex items-center gap-2 px-4 py-2 text-white rounded-xl text-xs font-bold shadow-md transition-all disabled:opacity-50 ${
+              stickerType === 'electrician'
+                ? 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-emerald-500/20'
+                : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-blue-500/20'
+            }`}
           >
             <Printer className="w-4 h-4" />
-            <span>Print {filteredUnits.length} Sticker Labels</span>
+            <span>
+              {stickerType === 'customer' && `Print ${filteredUnits.length} Customer Labels`}
+              {stickerType === 'electrician' && `Print ${filteredUnits.length} Electrician Slips`}
+              {stickerType === 'both' && `Print All ${totalLabelCount} Labels`}
+            </span>
           </button>
         </div>
       </div>
 
+      {/* Dual Sticker Selector Switcher (Hidden on Print) */}
+      <div className="bg-slate-100 p-1.5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 border border-slate-200 no-print">
+        <div className="flex items-center gap-1.5 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={() => setStickerType('customer')}
+            className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+              stickerType === 'customer'
+                ? 'bg-white text-blue-700 shadow-sm border border-blue-200'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+            }`}
+          >
+            <ShieldCheck className="w-4 h-4 text-blue-600" />
+            <span>1. Customer Box Label (2-Yr Warranty)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStickerType('electrician')}
+            className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+              stickerType === 'electrician'
+                ? 'bg-white text-emerald-700 shadow-sm border border-emerald-200'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+            }`}
+          >
+            <Gift className="w-4 h-4 text-emerald-600" />
+            <span>2. Electrician Coupon (₹50 Cashback)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStickerType('both')}
+            className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+              stickerType === 'both'
+                ? 'bg-white text-indigo-700 shadow-sm border border-indigo-200'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+            }`}
+          >
+            <Layers className="w-4 h-4 text-indigo-600" />
+            <span>Show Both (Side-by-Side)</span>
+          </button>
+        </div>
+
+        <div className="text-[11px] text-slate-500 font-medium px-2 text-center sm:text-right">
+          {stickerType === 'customer' && '📦 Pasted on Outer Carton: Name & Address form'}
+          {stickerType === 'electrician' && '⚡ Placed Inside Canopy: Name, Phone & UPI form'}
+          {stickerType === 'both' && '📋 Generating complete 2-sticker set per fan'}
+        </div>
+      </div>
+
       {/* Filter and Search Bar (Hidden on Print) */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3 no-print">
+      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3 no-print">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
           {/* Search Box */}
           <div className="lg:col-span-4 relative">
@@ -173,26 +243,26 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
               onChange={(e) => setBatchFilter(e.target.value)}
               className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
             >
-              <option value="all">All Production Batches ({batches.length})</option>
+              <option value="all">All Manufacturing Batches ({batches.length})</option>
               {batches.map((b) => (
                 <option key={b.id} value={b.id}>
-                  {b.batchNumber} ({b.quantity} units - {b.productName})
+                  {b.batchNumber} ({b.quantity} fans)
                 </option>
               ))}
             </select>
           </div>
 
-          {/* Product Filter */}
+          {/* Product Model Filter */}
           <div className="lg:col-span-3">
             <select
               value={productFilter}
               onChange={(e) => setProductFilter(e.target.value)}
               className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
             >
-              <option value="all">All Fan Models ({products.length})</option>
+              <option value="all">All Models ({products.length})</option>
               {products.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.modelNumber} - {p.name}
+                  {p.name}
                 </option>
               ))}
             </select>
@@ -217,8 +287,7 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
         {/* Active Filter Chips */}
         <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
           <div>
-            Showing <strong className="text-slate-900 font-bold">{filteredUnits.length}</strong> of{' '}
-            <span className="text-slate-500">{units.length} total manufactured units</span>
+            Showing <strong className="text-slate-900 font-bold">{filteredUnits.length}</strong> fans ({totalLabelCount} labels)
           </div>
           {(batchFilter !== 'all' || productFilter !== 'all' || statusFilter !== 'all' || searchQuery) && (
             <button
@@ -238,7 +307,7 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
 
       {/* Grid of QR Sticker Cards */}
       {filteredUnits.length === 0 ? (
-        <div className="bg-white border-2 border-slate-200 border-dashed rounded-3xl p-12 text-center space-y-4 no-print shadow-sm">
+        <div className="bg-white border-2 border-slate-200 border-dashed rounded-3xl p-12 text-center space-y-4 no-print shadow-xs">
           <div className="w-16 h-16 rounded-2xl bg-blue-50 flex items-center justify-center mx-auto text-blue-600">
             <QrCode className="w-8 h-8" />
           </div>
@@ -258,13 +327,33 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 print-grid">
-          {filteredUnits.map((unit) => (
-            <QRLabelCard
-              key={unit.id}
-              unit={unit}
-              onVerify={(u) => onNavigateToVerify(u.serialNumber)}
-            />
-          ))}
+          {filteredUnits.flatMap((unit) => {
+            if (stickerType === 'both') {
+              return [
+                <QRLabelCard
+                  key={`${unit.id}-cust`}
+                  unit={unit}
+                  defaultVariant="customer"
+                  onVerify={(u, role) => onNavigateToVerify(`${u.serialNumber}#${(role || 'customer').toUpperCase()}`)}
+                />,
+                <QRLabelCard
+                  key={`${unit.id}-elec`}
+                  unit={unit}
+                  defaultVariant="electrician"
+                  onVerify={(u, role) => onNavigateToVerify(`${u.serialNumber}#${(role || 'electrician').toUpperCase()}`)}
+                />
+              ];
+            }
+
+            return [
+              <QRLabelCard
+                key={unit.id}
+                unit={unit}
+                defaultVariant={stickerType}
+                onVerify={(u, role) => onNavigateToVerify(`${u.serialNumber}#${(role || stickerType).toUpperCase()}`)}
+              />
+            ];
+          })}
         </div>
       )}
     </div>

@@ -46,17 +46,33 @@ export type UnitStatus =
   | 'sold' 
   | 'in_service';
 
+export type StickerVariant = 'customer' | 'electrician' | 'both';
+
 export interface WarrantyRegistration {
   customerName: string;
   customerPhone: string;
   customerEmail?: string;
+  customerAddress?: string;
+  customerCity?: string;
   customerUpiId?: string;
   redeemAmount?: number;
   redeemStatus?: string;
-  customerCity?: string;
   dealerName?: string;
   invoiceNumber?: string;
   registeredAt: string;
+}
+
+export interface ElectricianClaim {
+  electricianName: string;
+  electricianPhone: string;
+  electricianUpiId: string;
+  amount?: number;
+  redeemAmount?: number;
+  status?: 'pending' | 'approved' | 'paid' | string;
+  redeemStatus?: 'pending' | 'approved' | 'paid' | string;
+  claimedAt: string;
+  approvedAt?: string;
+  utrNumber?: string;
 }
 
 export interface ProductUnit {
@@ -88,6 +104,7 @@ export interface ProductUnit {
   scannedCount: number;
   lastScannedAt?: string;
   warrantyRegistration?: WarrantyRegistration;
+  electricianClaim?: ElectricianClaim;
 }
 
 export interface ManufacturingBatch {

@@ -4,7 +4,9 @@ const getApiBase = (): string => {
     const customUrl = String(env.VITE_API_URL).trim();
     return customUrl.replace(/\/$/, '') + (customUrl.endsWith('/api') ? '' : '/api');
   }
-  // Always connect to live production Render backend with MongoDB Atlas & Resend
+  if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+    return 'http://localhost:5000/api';
+  }
   return 'https://grand-air-backend.onrender.com/api';
 };
 
@@ -114,6 +116,23 @@ export const ApiService = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(registration)
+    });
+    return await res.json();
+  },
+
+  async claimElectricianCashback(serialNumber: string, claimData: any) {
+    const res = await fetch(`${API_BASE}/units/${encodeURIComponent(serialNumber)}/claim-cashback`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(claimData)
+    });
+    return await res.json();
+  },
+
+  async approveElectricianCashback(serialNumber: string) {
+    const res = await fetch(`${API_BASE}/units/${encodeURIComponent(serialNumber)}/approve-cashback`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' }
     });
     return await res.json();
   },

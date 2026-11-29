@@ -281,6 +281,34 @@ export const StorageService = {
     return units[index];
   },
 
+  claimElectricianCashback(serialNumber: string, claim: any): ProductUnit | null {
+    const units = this.getUnits();
+    const index = units.findIndex(u => u.serialNumber.toUpperCase() === serialNumber.trim().toUpperCase());
+    if (index === -1) return null;
+
+    units[index].electricianClaim = claim;
+    localStorage.setItem(STORAGE_KEYS.UNITS, JSON.stringify(units));
+    return units[index];
+  },
+
+  approveElectricianCashback(serialNumber: string, utrNumber: string): ProductUnit | null {
+    const units = this.getUnits();
+    const index = units.findIndex(u => u.serialNumber.toUpperCase() === serialNumber.trim().toUpperCase());
+    if (index === -1) return null;
+
+    if (units[index].electricianClaim) {
+      units[index].electricianClaim = {
+        ...units[index].electricianClaim!,
+        status: 'approved',
+        redeemStatus: 'approved',
+        utrNumber,
+        approvedAt: new Date().toISOString()
+      } as any;
+    }
+    localStorage.setItem(STORAGE_KEYS.UNITS, JSON.stringify(units));
+    return units[index];
+  },
+
   recordScan(serialNumber: string): ProductUnit | null {
     const units = this.getUnits();
     const index = units.findIndex(u => u.serialNumber.toUpperCase() === serialNumber.trim().toUpperCase());

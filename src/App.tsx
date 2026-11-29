@@ -55,7 +55,7 @@ export const App: React.FC = () => {
           setProducts(StorageService.getProducts());
         }
 
-        // Non-destructive merge: never drop units if user produced more locally!
+        // Non-destructive merge: backend is the ultimate source of truth for sold/claimed statuses!
         const unitMap = new Map<string, ProductUnit>();
         (localUnits || []).forEach((item: ProductUnit) => unitMap.set(item.serialNumber.toUpperCase(), item));
         (u || []).forEach((item: ProductUnit) => {
@@ -63,7 +63,14 @@ export const App: React.FC = () => {
           if (!unitMap.has(key)) {
             unitMap.set(key, item);
           } else {
-            unitMap.set(key, { ...unitMap.get(key)!, ...item });
+            const existing = unitMap.get(key)!;
+            unitMap.set(key, {
+              ...existing,
+              ...item,
+              status: item.status === 'sold' ? 'sold' : (item.status || existing.status),
+              warrantyRegistration: item.warrantyRegistration || existing.warrantyRegistration,
+              electricianClaim: item.electricianClaim || existing.electricianClaim
+            });
           }
         });
         const combinedUnits = Array.from(unitMap.values());
@@ -99,6 +106,16 @@ export const App: React.FC = () => {
   useEffect(() => {
     refreshData();
 
+    // Live auto-polling every 5 seconds so registrations in customer/electrician tabs reflect instantly!
+    const pollInterval = setInterval(() => {
+      refreshData();
+    }, 5000);
+
+    const handleFocus = () => {
+      refreshData();
+    };
+    window.addEventListener('focus', handleFocus);
+
     // Check if user arrived via scanning a QR code (e.g. ?verify=GA-CF-202611-B01-0001 or ?sn=...)
     const params = new URLSearchParams(window.location.search);
     const snParam = params.get('verify') || params.get('sn') || params.get('code');
@@ -106,6 +123,11 @@ export const App: React.FC = () => {
       setVerifySerial(snParam);
       setCurrentTab('verify');
     }
+
+    return () => {
+      clearInterval(pollInterval);
+      window.removeEventListener('focus', handleFocus);
+    };
   }, []);
 
   const handleLogout = () => {

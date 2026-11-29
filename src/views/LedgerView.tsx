@@ -16,7 +16,9 @@ import {
   Mail,
   Phone,
   Calendar,
-  Sparkles
+  Sparkles,
+  RotateCw,
+  Zap
 } from 'lucide-react';
 
 interface LedgerViewProps {
@@ -106,6 +108,15 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
             Complete database of every individual fan unit manufactured, its cryptographic serial ID, batch lineage, and dispatch lifecycle.
           </p>
         </div>
+
+        <button
+          onClick={onUnitsUpdated}
+          className="self-start md:self-auto flex items-center gap-2 px-3.5 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl text-xs font-bold transition-all shadow-xs active:scale-95 cursor-pointer"
+          title="Fetch latest customer activations and unit records from database"
+        >
+          <RotateCw className="w-4 h-4 text-blue-600" />
+          <span>Refresh Ledger Data</span>
+        </button>
       </div>
 
       {/* Search & Filters */}
@@ -215,12 +226,42 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
                       {unit.warrantyRegistration && (
                         <div 
                           onClick={() => setSelectedCustomerUnit(unit)}
-                          className="mt-1 cursor-pointer flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-1.5 py-0.5 rounded transition-all"
-                          title="Click to view Customer Profile & UPI Details"
+                          className="mt-1.5 cursor-pointer flex items-center gap-1.5 text-[10px] font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-1 rounded-lg transition-all shadow-xs"
+                          title="Click to view Customer Warranty Registration & Address"
                         >
-                          <UserCheck className="w-3 h-3 text-emerald-600" />
-                          <span className="truncate max-w-[130px]">{unit.warrantyRegistration.customerName}</span>
-                          <span className="text-emerald-600 font-mono text-[9px]">₹{unit.warrantyRegistration.redeemAmount || 150}</span>
+                          <UserCheck className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                          <span className="truncate max-w-[120px] font-bold">{unit.warrantyRegistration.customerName || 'Registered Buyer'}</span>
+                          <span className="text-emerald-700 font-mono text-[9px] bg-emerald-100/70 px-1 py-0.5 rounded font-extrabold uppercase">24M Active</span>
+                        </div>
+                      )}
+
+                      {unit.electricianClaim && (
+                        <div 
+                          onClick={() => onNavigateToVerify(unit.serialNumber)}
+                          className={`mt-1.5 cursor-pointer flex items-center gap-1.5 text-[10px] font-bold px-2 py-1 rounded-lg transition-all shadow-xs ${
+                            unit.electricianClaim.status === 'pending' || (unit.electricianClaim as any).redeemStatus === 'pending'
+                              ? 'text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300'
+                              : 'text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-200'
+                          }`}
+                          title={
+                            unit.electricianClaim.status === 'pending' || (unit.electricianClaim as any).redeemStatus === 'pending'
+                              ? 'Electrician scanned! Click to review & 1-click approve ₹50 Cashback'
+                              : 'Electrician cashback approved & disbursed'
+                          }
+                        >
+                          <Zap className="w-3.5 h-3.5 text-amber-600 flex-shrink-0" />
+                          <span className="truncate max-w-[120px] font-bold">
+                            {unit.electricianClaim.electricianName || 'Electrician'}
+                          </span>
+                          <span className={`font-mono text-[9px] px-1 py-0.5 rounded font-black uppercase ${
+                            unit.electricianClaim.status === 'pending' || (unit.electricianClaim as any).redeemStatus === 'pending'
+                              ? 'bg-amber-200/80 text-amber-900'
+                              : 'bg-teal-200/80 text-teal-900'
+                          }`}>
+                            {unit.electricianClaim.status === 'pending' || (unit.electricianClaim as any).redeemStatus === 'pending'
+                              ? '⚡ ₹50 PENDING'
+                              : '✓ ₹50 PAID'}
+                          </span>
                         </div>
                       )}
                     </td>
@@ -236,6 +277,15 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
                             title="View Customer Warranty & UPI Claim"
                           >
                             <UserCheck className="w-3.5 h-3.5 text-emerald-700" />
+                          </button>
+                        )}
+                        {unit.electricianClaim && (unit.electricianClaim.status === 'pending' || (unit.electricianClaim as any).redeemStatus === 'pending') && (
+                          <button
+                            onClick={() => onNavigateToVerify(unit.serialNumber)}
+                            className="p-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg border border-amber-300 transition-colors animate-pulse"
+                            title="Review & 1-Click Approve Electrician ₹50 Cashback"
+                          >
+                            <Zap className="w-3.5 h-3.5 text-amber-600" />
                           </button>
                         )}
                         <button
@@ -326,6 +376,12 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
                   <div className="text-slate-400 font-bold text-[10px] uppercase">Registration Date</div>
                   <div className="text-slate-800 font-medium mt-0.5">
                     {new Date(selectedCustomerUnit.warrantyRegistration.registeredAt).toLocaleString()}
+                  </div>
+                </div>
+                <div className="col-span-2 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                  <div className="text-slate-400 font-bold text-[10px] uppercase">Home / Installation Address</div>
+                  <div className="text-slate-900 font-semibold text-xs mt-0.5">
+                    {selectedCustomerUnit.warrantyRegistration.customerCity || (selectedCustomerUnit.warrantyRegistration as any).customerAddress || 'Registered Installation Address'}
                   </div>
                 </div>
               </div>
