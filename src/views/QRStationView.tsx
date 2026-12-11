@@ -16,7 +16,9 @@ import {
   ShieldCheck,
   Gift,
   Layers,
-  Download
+  Download,
+  ChevronDown,
+  Zap
 } from 'lucide-react';
 
 interface QRStationViewProps {
@@ -42,6 +44,7 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
   const [productFilter, setProductFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [a4Density, setA4Density] = useState<A4GridDensity>('20');
+  const [openDownloadMenu, setOpenDownloadMenu] = useState<string | null>(null);
 
   React.useEffect(() => {
     if (selectedBatchFilter) {
@@ -78,11 +81,6 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
   const handlePrintA4 = () => {
     if (filteredUnits.length === 0) return;
     openBatchA4PrintWindow(filteredUnits, stickerType, a4Density);
-  };
-
-  const handleDownloadA4 = () => {
-    if (filteredUnits.length === 0) return;
-    downloadBatchA4Html(filteredUnits, stickerType, a4Density);
   };
 
   const unitsByBatch = useMemo(() => {
@@ -208,15 +206,45 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
             <span>CSV</span>
           </button>
 
-          <button
-            onClick={handleDownloadA4}
-            disabled={filteredUnits.length === 0}
-            className="flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 rounded-xl text-xs font-bold shadow-xs transition-all disabled:opacity-50 cursor-pointer"
-            title="Download Batch-Wise A4 Cut-and-Paste Sheet"
-          >
-            <Download className="w-4 h-4 text-blue-600" />
-            <span>Download A4 Sheet</span>
-          </button>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setOpenDownloadMenu(openDownloadMenu === 'top' ? null : 'top')}
+              disabled={filteredUnits.length === 0}
+              className="flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 rounded-xl text-xs font-bold shadow-xs transition-all disabled:opacity-50 cursor-pointer"
+              title="Download Batch-Wise A4 Cut-and-Paste Sheet"
+            >
+              <Download className="w-4 h-4 text-blue-600" />
+              <span>Download A4 Sheet</span>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+            </button>
+            {openDownloadMenu === 'top' && (
+              <div className="absolute right-0 mt-1.5 w-56 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-30">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenDownloadMenu(null);
+                    downloadBatchA4Html(filteredUnits, 'customer', a4Density);
+                  }}
+                  className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-700 flex items-center gap-2 cursor-pointer"
+                >
+                  <ShieldCheck className="w-4 h-4 text-blue-600" />
+                  <span>Customer QR Download</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenDownloadMenu(null);
+                    downloadBatchA4Html(filteredUnits, 'electrician', a4Density);
+                  }}
+                  className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-800 hover:bg-emerald-50 hover:text-emerald-700 flex items-center gap-2 cursor-pointer"
+                >
+                  <Zap className="w-4 h-4 text-emerald-600" />
+                  <span>Electrician QR Download</span>
+                </button>
+              </div>
+            )}
+          </div>
 
           <button
             onClick={handlePrintA4}
@@ -404,14 +432,43 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
                   <span className="text-xs text-slate-500">• {batchUnits.length} fans</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => downloadBatchA4Html(batchUnits, stickerType, a4Density)}
-                    className="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5 text-blue-600" />
-                    <span>Download {getBatchLabel(batchNumber)} A4</span>
-                  </button>
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setOpenDownloadMenu(openDownloadMenu === batchNumber ? null : batchNumber)}
+                      className="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5 text-blue-600" />
+                      <span>Download {getBatchLabel(batchNumber)} A4</span>
+                      <ChevronDown className="w-3 h-3 text-slate-400" />
+                    </button>
+                    {openDownloadMenu === batchNumber && (
+                      <div className="absolute right-0 mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-30">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenDownloadMenu(null);
+                            downloadBatchA4Html(batchUnits, 'customer', a4Density);
+                          }}
+                          className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-700 flex items-center gap-2 cursor-pointer"
+                        >
+                          <ShieldCheck className="w-4 h-4 text-blue-600" />
+                          <span>Customer QR Download</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenDownloadMenu(null);
+                            downloadBatchA4Html(batchUnits, 'electrician', a4Density);
+                          }}
+                          className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-800 hover:bg-emerald-50 hover:text-emerald-700 flex items-center gap-2 cursor-pointer"
+                        >
+                          <Zap className="w-4 h-4 text-emerald-600" />
+                          <span>Electrician QR Download</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
                   <button
                     type="button"
                     onClick={() => openBatchA4PrintWindow(batchUnits, stickerType, a4Density)}
