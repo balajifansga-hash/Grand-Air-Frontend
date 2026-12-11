@@ -224,11 +224,16 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
               <div className="flex items-center gap-3">
                 <div className="relative flex-1">
                   <input
-                    type="number"
-                    min={1}
-                    max={500}
-                    value={quantity}
-                    onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                    type="text"
+                    inputMode="numeric"
+                    value={quantity === 0 ? '' : String(quantity)}
+                    onChange={(e) => {
+                      const digits = e.target.value.replace(/\D/g, '');
+                      setQuantity(digits === '' ? 0 : Math.min(500, parseInt(digits, 10)));
+                    }}
+                    onBlur={() => {
+                      if (!quantity || quantity < 1) setQuantity(1);
+                    }}
                     className="w-full bg-white border border-slate-300 text-slate-900 rounded-lg px-3 py-2 text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
                     placeholder="Enter custom quantity"
                   />
