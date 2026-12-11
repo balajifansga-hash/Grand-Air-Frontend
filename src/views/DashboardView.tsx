@@ -357,7 +357,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   type="text"
                   value={verifyInput}
                   onChange={(e) => setVerifyInput(e.target.value)}
-                  placeholder="e.g. GA-CF-202611-B01-0001"
+                  placeholder="Enter unit serial number"
                   className="w-full bg-slate-50 border border-slate-300 rounded-lg pl-9 pr-24 py-2.5 text-xs text-slate-900 font-mono placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
                 />
                 <button
@@ -367,19 +367,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   Verify
                 </button>
               </div>
-
-              {units.length > 0 && (
-                <div className="text-[11px] text-slate-500 pt-1">
-                  Sample serial:{' '}
-                  <button
-                    type="button"
-                    onClick={() => onNavigateToVerify(units[0].serialNumber)}
-                    className="font-mono text-blue-600 font-semibold hover:underline"
-                  >
-                    {units[0].serialNumber}
-                  </button>
-                </div>
-              )}
             </form>
           </div>
         </div>

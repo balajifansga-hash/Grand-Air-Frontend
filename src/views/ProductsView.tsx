@@ -443,7 +443,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Grand Air Whisper BLDC Ceiling Fan"
+                    placeholder="Enter product name"
                     className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
                   />
                 </div>
@@ -470,7 +470,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                     type="text"
                     value={sku}
                     onChange={(e) => setSku(e.target.value)}
-                    placeholder="e.g. GA-CF-AURA1200"
+                    placeholder="Enter SKU code"
                     className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
                   />
                 </div>
@@ -481,7 +481,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                     type="text"
                     value={modelNumber}
                     onChange={(e) => setModelNumber(e.target.value)}
-                    placeholder="e.g. GA-2026-AURA"
+                    placeholder="Enter model number"
                     className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
                   />
                 </div>

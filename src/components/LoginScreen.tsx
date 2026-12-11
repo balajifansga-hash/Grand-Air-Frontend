@@ -83,7 +83,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
                 required
                 value={userId}
                 onChange={(e) => setUserId(e.target.value)}
-                placeholder="Enter User ID (e.g. admin)"
+                placeholder="Enter User ID"
                 className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 text-slate-900 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition-all"
               />
             </div>

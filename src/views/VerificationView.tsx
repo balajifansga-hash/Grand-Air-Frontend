@@ -354,9 +354,6 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
     }
   };
 
-  // Sample units for quick 1-click test
-  const sampleUnits = StorageService.getUnits().slice(0, 3);
-
   return (
     <div className="space-y-6 max-w-4xl mx-auto px-4 sm:px-6 py-6">
       {/* Header */}
@@ -417,7 +414,7 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="e.g. GA-CF-202611-B01-0001 or scan QR"
+              placeholder="Enter serial number or scan QR"
               className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-11 pr-4 py-3 text-sm text-slate-900 font-mono placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 shadow-inner"
             />
           </div>
@@ -442,41 +439,6 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
             </button>
           </div>
         </form>
-
-        {/* Quick test serial chips */}
-        {sampleUnits.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 pt-1">
-            <span>Quick Test:</span>
-            {sampleUnits.map((u) => (
-              <div key={u.id} className="inline-flex gap-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const text = `${u.serialNumber}#CUSTOMER`;
-                    setSearchInput(text);
-                    performSearch(text);
-                  }}
-                  className="bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2 py-0.5 rounded text-blue-700 font-mono font-semibold transition-colors"
-                  title="Test as Customer"
-                >
-                  🛡️ {u.serialNumber} (Customer)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const text = `${u.serialNumber}#ELECTRICIAN`;
-                    setSearchInput(text);
-                    performSearch(text);
-                  }}
-                  className="bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded text-emerald-700 font-mono font-semibold transition-colors"
-                  title="Test as Electrician"
-                >
-                  ⚡ ₹50 (Electrician)
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
 
       {/* Verification Result: GENUINE PRODUCT CERTIFICATE */}
@@ -613,7 +575,7 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
                               required
                               value={customerName}
                               onChange={(e) => setCustomerName(e.target.value)}
-                              placeholder="e.g. Anand Kumar"
+                              placeholder="Enter customer full name"
                               className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
                             />
                           </div>
@@ -630,7 +592,7 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
                               required
                               value={customerPhone}
                               onChange={(e) => setCustomerPhone(e.target.value)}
-                              placeholder="e.g. 9876543210"
+                              placeholder="Enter 10-digit mobile number"
                               className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
                             />
                           </div>
@@ -663,7 +625,7 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
                               type="text"
                               value={customerCity}
                               onChange={(e) => setCustomerCity(e.target.value)}
-                              placeholder="e.g. Karur, 639001"
+                              placeholder="Enter city & pincode"
                               className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
                             />
                           </div>
@@ -764,7 +726,7 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
                                   required
                                   value={electricianName}
                                   onChange={(e) => setElectricianName(e.target.value)}
-                                  placeholder="e.g. Murugan Electricals"
+                                  placeholder="Enter electrician / technician name"
                                   className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 font-semibold"
                                 />
                               </div>
@@ -781,7 +743,7 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
                                   required
                                   value={electricianPhone}
                                   onChange={(e) => setElectricianPhone(e.target.value)}
-                                  placeholder="e.g. 9842012345"
+                                  placeholder="Enter 10-digit mobile number"
                                   className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 font-semibold"
                                 />
                               </div>
@@ -798,7 +760,7 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
                                   required
                                   value={electricianUpiId}
                                   onChange={(e) => setElectricianUpiId(e.target.value)}
-                                  placeholder="e.g. 9842012345@upi or electrician@okaxis"
+                                  placeholder="Enter UPI ID"
                                   className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-900 font-mono font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 text-emerald-800"
                                 />
                               </div>
