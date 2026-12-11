@@ -106,8 +106,8 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
       u.specsSnapshot.rpm,
       u.specsSnapshot.powerWatts,
       `"${u.specsSnapshot.color}"`,
-      `"${u.serialNumber}#CUSTOMER"`,
-      `"${u.serialNumber}#ELECTRICIAN"`
+      `https://grand-air-frontend-fegl.vercel.app/?verify=${encodeURIComponent(u.serialNumber)}`,
+      `https://grand-air-electrician.vercel.app/?verify=${encodeURIComponent(u.serialNumber)}`
     ]);
 
     const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');

@@ -42,8 +42,8 @@ export const QRLabelCard: React.FC<QRLabelCardProps> = ({
 
   const isCustomer = currentVariant === 'customer';
   const qrPayload = isCustomer 
-    ? `${unit.serialNumber}#CUSTOMER` 
-    : `${unit.serialNumber}#ELECTRICIAN`;
+    ? `https://grand-air-frontend-fegl.vercel.app/?verify=${encodeURIComponent(unit.serialNumber)}`
+    : `https://grand-air-electrician.vercel.app/?verify=${encodeURIComponent(unit.serialNumber)}`;
 
   const handleCopySerial = () => {
     navigator.clipboard.writeText(unit.serialNumber);
