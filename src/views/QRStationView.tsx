@@ -1,6 +1,12 @@
 import React, { useState, useMemo } from 'react';
 import { ProductUnit, ManufacturingBatch, Product, StickerVariant } from '../types';
 import { QRLabelCard } from '../components/QRLabelCard';
+import {
+  openBatchA4PrintWindow,
+  downloadBatchA4Html,
+  getBatchLabel,
+  A4GridDensity
+} from '../utils/a4BatchPrint';
 import { 
   Printer, 
   Search, 
@@ -9,7 +15,8 @@ import {
   FileSpreadsheet,
   ShieldCheck,
   Gift,
-  Layers
+  Layers,
+  Download
 } from 'lucide-react';
 
 interface QRStationViewProps {
@@ -34,6 +41,7 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
   const [batchFilter, setBatchFilter] = useState<string>(selectedBatchFilter || 'all');
   const [productFilter, setProductFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [a4Density, setA4Density] = useState<A4GridDensity>('20');
 
   React.useEffect(() => {
     if (selectedBatchFilter) {
@@ -67,9 +75,29 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
     });
   }, [units, searchQuery, batchFilter, productFilter, statusFilter]);
 
-  const handlePrintAll = () => {
-    window.print();
+  const handlePrintA4 = () => {
+    if (filteredUnits.length === 0) return;
+    openBatchA4PrintWindow(filteredUnits, stickerType, a4Density);
   };
+
+  const handleDownloadA4 = () => {
+    if (filteredUnits.length === 0) return;
+    downloadBatchA4Html(filteredUnits, stickerType, a4Density);
+  };
+
+  const unitsByBatch = useMemo(() => {
+    const map = new Map<string, ProductUnit[]>();
+    for (const u of filteredUnits) {
+      const key = u.batchNumber || 'Batch-1';
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(u);
+    }
+    return Array.from(map.entries()).sort(([a], [b]) => {
+      const ma = a.match(/-(\d+)$/);
+      const mb = b.match(/-(\d+)$/);
+      return (ma ? parseInt(ma[1], 10) : 0) - (mb ? parseInt(mb[1], 10) : 0);
+    });
+  }, [filteredUnits]);
 
   const handleExportCSV = () => {
     const headers = [
@@ -142,20 +170,58 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center flex-wrap gap-2.5">
+        <div className="flex items-center flex-wrap gap-2">
+          {/* A4 Grid Density Toggle */}
+          <div className="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-[11px] font-bold">
+            <button
+              type="button"
+              onClick={() => setA4Density('20')}
+              className={`px-2.5 py-1.5 rounded-lg transition-all cursor-pointer ${
+                a4Density === '20'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+              title="20 stickers per A4 sheet (4 columns × 5 rows) — 1 batch of 20 fans fits on 1 A4 page"
+            >
+              20 / A4 (4×5)
+            </button>
+            <button
+              type="button"
+              onClick={() => setA4Density('12')}
+              className={`px-2.5 py-1.5 rounded-lg transition-all cursor-pointer ${
+                a4Density === '12'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+              title="12 larger stickers per A4 sheet (3 columns × 4 rows)"
+            >
+              12 / A4 (3×4)
+            </button>
+          </div>
+
           <button
             onClick={handleExportCSV}
-            className="flex items-center gap-2 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold shadow-xs transition-all"
+            className="flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold shadow-xs transition-all cursor-pointer"
             title="Export filtered records as CSV"
           >
             <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
-            <span>Export CSV</span>
+            <span>CSV</span>
           </button>
 
           <button
-            onClick={handlePrintAll}
+            onClick={handleDownloadA4}
             disabled={filteredUnits.length === 0}
-            className={`flex items-center gap-2 px-4 py-2 text-white rounded-xl text-xs font-bold shadow-md transition-all disabled:opacity-50 ${
+            className="flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 rounded-xl text-xs font-bold shadow-xs transition-all disabled:opacity-50 cursor-pointer"
+            title="Download Batch-Wise A4 Cut-and-Paste Sheet"
+          >
+            <Download className="w-4 h-4 text-blue-600" />
+            <span>Download A4 Sheet</span>
+          </button>
+
+          <button
+            onClick={handlePrintA4}
+            disabled={filteredUnits.length === 0}
+            className={`flex items-center gap-2 px-4 py-2 text-white rounded-xl text-xs font-bold shadow-md transition-all disabled:opacity-50 cursor-pointer ${
               stickerType === 'electrician'
                 ? 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-emerald-500/20'
                 : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-blue-500/20'
@@ -163,9 +229,9 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
           >
             <Printer className="w-4 h-4" />
             <span>
-              {stickerType === 'customer' && `Print ${filteredUnits.length} Customer Labels`}
-              {stickerType === 'electrician' && `Print ${filteredUnits.length} Electrician Slips`}
-              {stickerType === 'both' && `Print All ${totalLabelCount} Labels`}
+              {stickerType === 'customer' && `Print A4 (${filteredUnits.length} Customer)`}
+              {stickerType === 'electrician' && `Print A4 (${filteredUnits.length} Electrician)`}
+              {stickerType === 'both' && `Print A4 (${totalLabelCount} Labels)`}
             </span>
           </button>
         </div>
@@ -246,7 +312,7 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
               <option value="all">All Manufacturing Batches ({batches.length})</option>
               {batches.map((b) => (
                 <option key={b.id} value={b.id}>
-                  {b.batchNumber} ({b.quantity} fans)
+                  {getBatchLabel(b.batchNumber)} • {b.batchNumber} ({b.quantity} fans)
                 </option>
               ))}
             </select>
@@ -326,34 +392,68 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 print-grid">
-          {filteredUnits.flatMap((unit) => {
-            if (stickerType === 'both') {
-              return [
-                <QRLabelCard
-                  key={`${unit.id}-cust`}
-                  unit={unit}
-                  defaultVariant="customer"
-                  onVerify={(u, role) => onNavigateToVerify(`${u.serialNumber}#${(role || 'customer').toUpperCase()}`)}
-                />,
-                <QRLabelCard
-                  key={`${unit.id}-elec`}
-                  unit={unit}
-                  defaultVariant="electrician"
-                  onVerify={(u, role) => onNavigateToVerify(`${u.serialNumber}#${(role || 'electrician').toUpperCase()}`)}
-                />
-              ];
-            }
+        <div className="space-y-8">
+          {unitsByBatch.map(([batchNumber, batchUnits]) => (
+            <div key={batchNumber} className="space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-100/90 border border-slate-200 px-4 py-2.5 rounded-2xl no-print">
+                <div className="flex items-center gap-2.5">
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-black tracking-wide">
+                    {getBatchLabel(batchNumber)}
+                  </span>
+                  <span className="font-mono text-xs font-bold text-slate-700">{batchNumber}</span>
+                  <span className="text-xs text-slate-500">• {batchUnits.length} fans</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => downloadBatchA4Html(batchUnits, stickerType, a4Density)}
+                    className="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5 text-blue-600" />
+                    <span>Download {getBatchLabel(batchNumber)} A4</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openBatchA4PrintWindow(batchUnits, stickerType, a4Density)}
+                    className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    <span>Print {getBatchLabel(batchNumber)} A4</span>
+                  </button>
+                </div>
+              </div>
 
-            return [
-              <QRLabelCard
-                key={unit.id}
-                unit={unit}
-                defaultVariant={stickerType}
-                onVerify={(u, role) => onNavigateToVerify(`${u.serialNumber}#${(role || stickerType).toUpperCase()}`)}
-              />
-            ];
-          })}
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 print-grid">
+                {batchUnits.flatMap((unit) => {
+                  if (stickerType === 'both') {
+                    return [
+                      <QRLabelCard
+                        key={`${unit.id}-cust`}
+                        unit={unit}
+                        defaultVariant="customer"
+                        onVerify={(u, role) => onNavigateToVerify(`${u.serialNumber}#${(role || 'customer').toUpperCase()}`)}
+                      />,
+                      <QRLabelCard
+                        key={`${unit.id}-elec`}
+                        unit={unit}
+                        defaultVariant="electrician"
+                        onVerify={(u, role) => onNavigateToVerify(`${u.serialNumber}#${(role || 'electrician').toUpperCase()}`)}
+                      />
+                    ];
+                  }
+
+                  return [
+                    <QRLabelCard
+                      key={unit.id}
+                      unit={unit}
+                      defaultVariant={stickerType}
+                      onVerify={(u, role) => onNavigateToVerify(`${u.serialNumber}#${(role || stickerType).toUpperCase()}`)}
+                    />
+                  ];
+                })}
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </div>
