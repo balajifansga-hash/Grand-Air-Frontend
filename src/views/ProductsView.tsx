@@ -35,7 +35,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const [modelNumber, setModelNumber] = useState('');
   const [category, setCategory] = useState<ProductCategory>('ceiling_fan');
   const [description, setDescription] = useState('');
-  const [price, setPrice] = useState<number>(2999);
+  const [electricianAmount, setElectricianAmount] = useState<number>(50);
   const [imageUrl, setImageUrl] = useState('');
   const [sweepMm, setSweepMm] = useState<number>(1200);
   const [bladeCount, setBladeCount] = useState<number>(3);
@@ -51,7 +51,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     setModelNumber('');
     setCategory('ceiling_fan');
     setDescription('');
-    setPrice(2999);
+    setElectricianAmount(50);
     setImageUrl('');
     setSweepMm(1200);
     setBladeCount(3);
@@ -75,7 +75,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     setModelNumber(product.modelNumber);
     setCategory(product.category);
     setDescription(product.description);
-    setPrice(product.price);
+    setElectricianAmount(product.electricianAmount !== undefined ? Number(product.electricianAmount) : 50);
     setImageUrl(product.imageUrl);
     setSweepMm(product.specs.sweepMm);
     setBladeCount(product.specs.bladeCount);
@@ -154,7 +154,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         modelNumber: modelNumber || `GA-MODEL-${Date.now().toString().slice(-4)}`,
         category,
         description,
-        price: Number(price),
+        electricianAmount: Number(electricianAmount) || 0,
         imageUrl: finalImageUrl,
         specs: {
           sweepMm: Number(sweepMm),
@@ -395,8 +395,8 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                     <span className="text-slate-500">Total Manufactured: </span>
                     <strong className="text-slate-900 font-mono font-bold">{product.totalManufactured || 0}</strong>
                   </div>
-                  <div className="text-blue-700 font-bold font-mono">
-                    ₹{product.price.toLocaleString()}
+                  <div className="text-emerald-700 font-bold font-mono bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">
+                    Electrician: ₹{product.electricianAmount !== undefined ? product.electricianAmount : 50}
                   </div>
                 </div>
 
@@ -487,12 +487,14 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 font-bold mb-1">Price (₹ INR)</label>
+                  <label className="block text-emerald-800 font-bold mb-1">Electrician Cashback Amount (₹) *</label>
                   <input
                     type="number"
-                    value={price}
-                    onChange={(e) => setPrice(Number(e.target.value))}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                    min={0}
+                    required
+                    value={electricianAmount}
+                    onChange={(e) => setElectricianAmount(Number(e.target.value))}
+                    className="w-full bg-emerald-50/50 border border-emerald-300 rounded-lg p-2.5 text-slate-900 font-mono font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
                   />
                 </div>
 

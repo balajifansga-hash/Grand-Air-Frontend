@@ -259,8 +259,8 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
                               : 'bg-teal-200/80 text-teal-900'
                           }`}>
                             {unit.electricianClaim.status === 'pending' || (unit.electricianClaim as any).redeemStatus === 'pending'
-                              ? '⚡ ₹50 PENDING'
-                              : '✓ ₹50 PAID'}
+                              ? `⚡ ₹${unit.electricianClaim.amount ?? unit.electricianClaim.redeemAmount ?? unit.electricianAmount ?? 50} PENDING`
+                              : `✓ ₹${unit.electricianClaim.amount ?? unit.electricianClaim.redeemAmount ?? unit.electricianAmount ?? 50} PAID`}
                           </span>
                         </div>
                       )}

@@ -108,6 +108,7 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
             warrantyMonths: 24
           },
           warrantyExpiryDate: cert.warranty?.expiryDate || local?.warrantyExpiryDate || '',
+          electricianAmount: cert.electricianAmount !== undefined ? Number(cert.electricianAmount) : local?.electricianAmount ?? 50,
           scannedCount: cert.verificationCount,
           lastScannedAt: cert.lastScannedAt,
           warrantyRegistration: cert.warrantyRegistration || local?.warrantyRegistration,
@@ -284,12 +285,13 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
       return;
     }
 
+    const rewardAmt = searchedUnit.electricianAmount !== undefined ? Number(searchedUnit.electricianAmount) : 50;
     const claim: any = {
       electricianName: electricianName.trim(),
       electricianPhone: electricianPhone.trim(),
       electricianUpiId: electricianUpiId.trim(),
-      amount: 50,
-      redeemAmount: 50,
+      amount: rewardAmt,
+      redeemAmount: rewardAmt,
       status: 'pending',
       redeemStatus: 'pending',
       claimedAt: new Date().toISOString()
@@ -651,14 +653,14 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
                         <div>
                           <h4 className="text-base font-black text-slate-900 flex items-center gap-2">
                             <Gift className="w-5 h-5 text-emerald-600" />
-                            <span>Electrician ₹50 Instant Installation Cashback</span>
+                            <span>Electrician ₹{searchedUnit.electricianClaim?.amount ?? searchedUnit.electricianClaim?.redeemAmount ?? searchedUnit.electricianAmount ?? 50} Instant Installation Cashback</span>
                           </h4>
                           <p className="text-xs text-slate-500 mt-0.5">
                             Inside Canopy QR Scan • 1-time installation bonus credited to technician's UPI account.
                           </p>
                         </div>
                         <span className="px-3 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-full text-xs font-black">
-                          ₹50 REWARD
+                          ₹{searchedUnit.electricianClaim?.amount ?? searchedUnit.electricianClaim?.redeemAmount ?? searchedUnit.electricianAmount ?? 50} REWARD
                         </span>
                       </div>
 
@@ -674,7 +676,7 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2 text-emerald-900 font-bold text-sm">
                               <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                              <span>₹50 Cashback Approved & Released to UPI!</span>
+                              <span>₹{searchedUnit.electricianClaim.redeemAmount || (searchedUnit.electricianClaim as any).amount || searchedUnit.electricianAmount || 50} Cashback Approved & Released to UPI!</span>
                             </div>
                             <span className="text-[10px] bg-emerald-600 text-white font-black px-2 py-0.5 rounded">
                               OFFICIAL DISBURSEMENT VOUCHER
@@ -701,7 +703,7 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
                                 <div>
                                   <div className="text-xs font-black text-emerald-950 flex items-center gap-1.5">
                                     <span>Mobile QR Scan Received from Electrician!</span>
-                                    <span className="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded font-mono font-bold">₹50 CLAIM</span>
+                                    <span className="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded font-mono font-bold">₹{searchedUnit.electricianClaim.amount ?? searchedUnit.electricianClaim.redeemAmount ?? searchedUnit.electricianAmount ?? 50} CLAIM</span>
                                   </div>
                                   <p className="text-[11px] text-emerald-800 mt-0.5">
                                     Details <strong>auto-filled</strong> from technician mobile scan. Check details and click the green button below to authorize UPI payout.

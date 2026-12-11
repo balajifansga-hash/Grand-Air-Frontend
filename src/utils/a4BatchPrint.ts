@@ -48,9 +48,10 @@ function buildStickerHtml(item: LabelItem, density: A4GridDensity, batchLabel: s
     })
   );
 
-  const badgeText = isCustomer ? 'CUSTOMER WARRANTY' : 'ELECTRICIAN ₹50';
+  const elecAmt = unit.electricianAmount !== undefined ? Number(unit.electricianAmount) : 50;
+  const badgeText = isCustomer ? 'CUSTOMER WARRANTY' : `ELECTRICIAN ₹${elecAmt}`;
   const badgeColor = isCustomer ? '#1d4ed8' : '#047857';
-  const calloutText = isCustomer ? 'Scan Box QR • 24M Warranty' : 'Scan Canopy QR • ₹50 UPI';
+  const calloutText = isCustomer ? 'Scan Box QR • 24M Warranty' : `Scan Canopy QR • ₹${elecAmt} UPI`;
 
   return `
     <div class="sticker-cell">

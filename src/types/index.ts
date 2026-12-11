@@ -28,7 +28,8 @@ export interface Product {
   name: string; // e.g. Grand Air Aura BLDC Ceiling Fan
   category: ProductCategory;
   description: string;
-  price: number; // in INR / local currency
+  price?: number;
+  electricianAmount?: number;
   imageUrl: string;
   specs: ProductSpecs;
   status: ProductStatus;
@@ -100,6 +101,7 @@ export interface ProductUnit {
     warrantyMonths: number;
   };
   warrantyExpiryDate: string;
+  electricianAmount?: number;
   notes?: string;
   scannedCount: number;
   lastScannedAt?: string;
