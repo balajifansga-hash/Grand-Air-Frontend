@@ -518,7 +518,7 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
                   }`}
                 >
                   <Zap className="w-4 h-4 text-emerald-600" />
-                  <span>2. Electrician Cashback Reward (₹50 UPI)</span>
+                  <span>2. Electrician Cashback Reward</span>
                 </button>
               </div>
 
@@ -767,7 +767,7 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
                                 />
                               </div>
                               <p className="text-[10px] text-slate-500 mt-1">
-                                ₹50 will be credited directly to this UPI ID upon approval.
+                                ₹{searchedUnit.electricianClaim?.amount ?? searchedUnit.electricianClaim?.redeemAmount ?? searchedUnit.electricianAmount ?? 50} will be credited directly to this UPI upon approval.
                               </p>
                             </div>
                           </div>
@@ -783,12 +783,12 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
                               {isApprovingCashback ? (
                                 <>
                                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                                  <span>Releasing ₹50 Payout to UPI...</span>
+                                  <span>Approving...</span>
                                 </>
                               ) : (
                                 <>
                                   <Check className="w-5 h-5 text-white" />
-                                  <span>✓ Approve & Release ₹50 Cashback to UPI</span>
+                                  <span>Approve</span>
                                 </>
                               )}
                             </button>
@@ -798,7 +798,7 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
                               className="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
                             >
                               <Zap className="w-4 h-4" />
-                              <span>Authorize ₹50 Instant Cashback</span>
+                              <span>Approve</span>
                             </button>
                           )}
                         </form>
