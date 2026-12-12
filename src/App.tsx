@@ -45,9 +45,6 @@ export const App: React.FC = () => {
           ApiService.getUnits(),
           ApiService.getAnalytics()
         ]);
-        
-        const localUnits = StorageService.getUnits();
-        const localBatches = StorageService.getBatches();
 
         if (p && p.length > 0) {
           setProducts(p);
@@ -55,39 +52,13 @@ export const App: React.FC = () => {
           setProducts(StorageService.getProducts());
         }
 
-        // Non-destructive merge: backend is the ultimate source of truth for sold/claimed statuses!
-        const unitMap = new Map<string, ProductUnit>();
-        (localUnits || []).forEach((item: ProductUnit) => unitMap.set(item.serialNumber.toUpperCase(), item));
-        (u || []).forEach((item: ProductUnit) => {
-          const key = item.serialNumber.toUpperCase();
-          if (!unitMap.has(key)) {
-            unitMap.set(key, item);
-          } else {
-            const existing = unitMap.get(key)!;
-            unitMap.set(key, {
-              ...existing,
-              ...item,
-              status: item.status === 'sold' ? 'sold' : (item.status || existing.status),
-              warrantyRegistration: item.warrantyRegistration || existing.warrantyRegistration,
-              electricianClaim: item.electricianClaim || existing.electricianClaim
-            });
-          }
-        });
-        const combinedUnits = Array.from(unitMap.values());
-        setUnits(combinedUnits);
-        StorageService.saveAllUnits(combinedUnits);
-
-        const batchMap = new Map<string, ManufacturingBatch>();
-        (localBatches || []).forEach((item: ManufacturingBatch) => batchMap.set(item.id, item));
-        (b || []).forEach((item: ManufacturingBatch) => batchMap.set(item.id, item));
-        const combinedBatches = Array.from(batchMap.values());
-        setBatches(combinedBatches);
-        StorageService.saveAllBatches(combinedBatches);
-
-        // If local had new units that backend didn't have yet, sync them up immediately!
-        if (combinedUnits.length > (u?.length || 0)) {
-          ApiService.syncFactoryState({ units: combinedUnits, batches: combinedBatches }).catch(() => {});
-        }
+        // Backend MongoDB Atlas is the single source of truth when online
+        const serverUnits = Array.isArray(u) ? u : [];
+        const serverBatches = Array.isArray(b) ? b : [];
+        setUnits(serverUnits);
+        StorageService.saveAllUnits(serverUnits);
+        setBatches(serverBatches);
+        StorageService.saveAllBatches(serverBatches);
 
         if (a) setAnalytics(a);
         return;
