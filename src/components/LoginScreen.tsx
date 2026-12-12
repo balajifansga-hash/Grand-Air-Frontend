@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { GrandAirLogo } from './GrandAirLogo';
 import { Fan, Lock, User, ShieldCheck, ArrowRight, AlertCircle, KeyRound } from 'lucide-react';
 
 interface LoginScreenProps {
@@ -53,9 +54,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
               <ShieldCheck className="w-4 h-4" />
               <span>Electronics Manufacturing</span>
             </div>
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight mt-1">
-              GRAND AIR
-            </h1>
+            <div className="mt-1.5 flex justify-center">
+              <GrandAirLogo variant="dark" accent="blue" className="h-9 w-auto" />
+            </div>
             <p className="text-xs text-slate-500">
               Manufacturing Admin & Serialization Control Portal
             </p>

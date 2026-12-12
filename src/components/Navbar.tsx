@@ -1,4 +1,5 @@
 import React from 'react';
+import { GrandAirLogo } from './GrandAirLogo';
 import { 
   Fan, 
   QrCode, 
@@ -55,9 +56,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <Fan className="w-5 h-5 text-white group-hover:rotate-180 transition-transform duration-700" />
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-base font-black tracking-wider text-slate-900 whitespace-nowrap">
-                GRAND AIR
-              </span>
+              <GrandAirLogo variant="dark" accent="blue" className="h-6 sm:h-7 w-auto" />
               <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
                 Admin
               </span>
