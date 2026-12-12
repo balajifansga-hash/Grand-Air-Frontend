@@ -162,8 +162,8 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
             {stickerType === 'electrician' && `Electrician ₹50 Cashback Vouchers (${filteredUnits.length} Units)`}
             {stickerType === 'both' && `All Dual Sticker Sets (${filteredUnits.length * 2} Labels for ${filteredUnits.length} Units)`}
           </h1>
-          <p className="text-slate-500 text-sm mt-1">
-            Print separate outer-box customer warranty stickers and inside-box electrician ₹50 cashback vouchers.
+          <p className="text-slate-500 text-xs sm:text-sm mt-1">
+            Print separate outer-box customer warranty stickers and inside-box electrician cashback vouchers.
           </p>
         </div>
 
@@ -219,7 +219,7 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
               <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
             </button>
             {openDownloadMenu === 'top' && (
-              <div className="absolute right-0 mt-1.5 w-56 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-30">
+              <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-56 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-30">
                 <button
                   type="button"
                   onClick={() => {
@@ -266,8 +266,8 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
       </div>
 
       {/* Dual Sticker Selector Switcher (Hidden on Print) */}
-      <div className="bg-slate-100 p-1.5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 border border-slate-200 no-print">
-        <div className="flex items-center gap-1.5 w-full sm:w-auto">
+      <div className="bg-slate-100 p-1.5 rounded-2xl flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 border border-slate-200 no-print">
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-1.5 w-full lg:w-auto">
           <button
             type="button"
             onClick={() => setStickerType('customer')}
@@ -443,7 +443,7 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
                       <ChevronDown className="w-3 h-3 text-slate-400" />
                     </button>
                     {openDownloadMenu === batchNumber && (
-                      <div className="absolute right-0 mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-30">
+                      <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-30">
                         <button
                           type="button"
                           onClick={() => {

@@ -494,7 +494,7 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
 
             {/* SEPARATE ROLE TABS: CUSTOMER VS ELECTRICIAN */}
             <div className="border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
-              <div className="flex border-b border-slate-200 bg-slate-50">
+              <div className="flex flex-col sm:flex-row border-b border-slate-200 bg-slate-50">
                 <button
                   type="button"
                   onClick={() => setActiveFormTab('customer')}

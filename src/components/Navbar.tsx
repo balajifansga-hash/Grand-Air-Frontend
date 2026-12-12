@@ -43,8 +43,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="bg-white border-b border-slate-200 sticky top-0 z-40 no-print shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-4">
           
           {/* Brand Logo & Title (Left) */}
           <div 
@@ -123,7 +123,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* User Profile & Sign Out */}
             {currentUser && onLogout && (
               <div className="flex items-center gap-1 border-l border-slate-200 pl-2 sm:pl-3">
-                <div className="flex items-center gap-1.5 text-xs text-slate-700 font-semibold px-2 py-1 bg-slate-100 rounded-lg">
+                <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-700 font-semibold px-2 py-1 bg-slate-100 rounded-lg">
                   <UserCheck className="w-3.5 h-3.5 text-blue-600" />
                   <span className="font-mono text-[11px]">{currentUser}</span>
                 </div>
