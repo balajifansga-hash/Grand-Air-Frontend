@@ -290,19 +290,26 @@ export const App: React.FC = () => {
       }
     });
 
-    // 2. Clear local storage immediately
-    StorageService.clearAll();
-
-    // 3. Notify user with floating toast
-    setBannerToast('🧹 All manufactured QR units and batches cleared! 3 Active Air models preserved.');
-    setTimeout(() => setBannerToast(null), 4000);
-
-    // 4. Wipe MongoDB Atlas backend asynchronously (No tab change, no freezing!)
+    // 2. Wipe MongoDB Atlas backend first so background polling cannot restore old units
+    let backendCleared = false;
     try {
-      await ApiService.clearAll();
+      backendCleared = await ApiService.clearAll();
     } catch (e) {
       console.warn('Backend clear warning:', e);
     }
+
+    // 3. Clear local storage & state
+    StorageService.clearAll();
+    setBatches([]);
+    setUnits([]);
+
+    // 4. Notify user with floating toast
+    setBannerToast(
+      backendCleared
+        ? '🧹 All manufactured QR units and batches cleared from Cloud & Local! 3 Active Air models preserved.'
+        : '⚠️ Local storage cleared, but Cloud database could not be reached. Please retry.'
+    );
+    setTimeout(() => setBannerToast(null), 4000);
   };
 
   // If not logged in and not viewing verification page from QR scan, show Login Screen

@@ -24,9 +24,13 @@ export const ApiService = {
 
   async clearAll() {
     try {
-      const res = await fetch(`${API_BASE}/clear-all`);
+      const res = await fetch(`${API_BASE}/clear-all`, {
+        method: 'POST',
+        cache: 'no-store',
+        signal: AbortSignal.timeout(25000)
+      });
       const json = await res.json();
-      return json.success;
+      return !!json.success;
     } catch {
       return false;
     }
