@@ -53,7 +53,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => setCurrentTab('dashboard')}
           >
             <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center shadow-md shadow-blue-500/20 group">
-              <Fan className="w-5 h-5 text-white group-hover:rotate-180 transition-transform duration-700" />
+              <Fan className="w-5 h-5 text-white animate-[spin_3s_linear_infinite]" />
             </div>
             <div className="flex items-center gap-2">
               <GrandAirLogo variant="dark" accent="blue" className="h-6 sm:h-7 w-auto" />
