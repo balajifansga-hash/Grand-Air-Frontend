@@ -226,12 +226,17 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
                       {unit.warrantyRegistration && (
                         <div 
                           onClick={() => setSelectedCustomerUnit(unit)}
-                          className="mt-1.5 cursor-pointer flex items-center gap-1.5 text-[10px] font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-1 rounded-lg transition-all shadow-xs"
-                          title="Click to view Customer Warranty Registration & Address"
+                          className="mt-1.5 cursor-pointer flex flex-col gap-0.5 text-[10px] font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-1 rounded-lg transition-all shadow-xs"
+                          title="Click to view Customer Warranty Registration"
                         >
-                          <UserCheck className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-                          <span className="truncate max-w-[120px] font-bold">{unit.warrantyRegistration.customerName || 'Registered Buyer'}</span>
-                          <span className="text-emerald-700 font-mono text-[9px] bg-emerald-100/70 px-1 py-0.5 rounded font-extrabold uppercase">24M Active</span>
+                          <div className="flex items-center gap-1.5">
+                            <UserCheck className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                            <span className="truncate max-w-[120px] font-bold">{unit.warrantyRegistration.customerName || 'Registered Buyer'}</span>
+                            <span className="text-emerald-700 font-mono text-[9px] bg-emerald-100/70 px-1 py-0.5 rounded font-extrabold uppercase">Active</span>
+                          </div>
+                          <div className="text-[9px] font-mono text-emerald-700 pl-5">
+                            {new Date(unit.warrantyRegistration.registeredAt).toLocaleDateString()} → {new Date(unit.warrantyExpiryDate).toLocaleDateString()}
+                          </div>
                         </div>
                       )}
 
@@ -312,10 +317,10 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
         </div>
       </div>
 
-      {/* Customer Warranty & UPI Claim Details Modal */}
+      {/* Customer Warranty Registration Details Modal */}
       {selectedCustomerUnit && selectedCustomerUnit.warrantyRegistration && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in no-print">
-          <div className="bg-white rounded-3xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden relative">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in overflow-y-auto no-print">
+          <div className="bg-white rounded-3xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden relative my-4 sm:my-6">
             <div className="bg-gradient-to-r from-emerald-600 to-teal-700 p-6 text-white relative">
               <button
                 onClick={() => setSelectedCustomerUnit(null)}
@@ -325,7 +330,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
               </button>
               <div className="flex items-center gap-2 mb-1">
                 <span className="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-white/20 border border-white/30">
-                  Customer Claim Verified
+                  Warranty Active
                 </span>
                 <span className="text-emerald-100 text-xs">Grand Air Live Registry</span>
               </div>
@@ -336,20 +341,23 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
             </div>
 
             <div className="p-6 space-y-4">
-              <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between">
+              {/* Warranty Start & End Date Card */}
+              <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 grid grid-cols-2 gap-3 items-center">
                 <div>
                   <div className="text-[10px] font-bold uppercase text-emerald-700 tracking-wider">
-                    Redeem Cashback Payout
+                    Warranty Start Date
                   </div>
-                  <div className="text-2xl font-black text-emerald-900 font-mono">
-                    ₹{selectedCustomerUnit.warrantyRegistration.redeemAmount || 150}
-                  </div>
-                  <div className="text-[11px] text-emerald-700">
-                    UPI: <strong className="font-mono">{selectedCustomerUnit.warrantyRegistration.customerUpiId || 'Not provided'}</strong>
+                  <div className="text-sm sm:text-base font-black text-emerald-950 font-mono mt-0.5">
+                    {new Date(selectedCustomerUnit.warrantyRegistration.registeredAt).toLocaleDateString()}
                   </div>
                 </div>
-                <div className="px-3 py-1 bg-emerald-600 text-white rounded-full text-xs font-bold shadow-xs">
-                  {selectedCustomerUnit.warrantyRegistration.redeemStatus || 'Processing'}
+                <div>
+                  <div className="text-[10px] font-bold uppercase text-emerald-700 tracking-wider">
+                    Warranty End Date
+                  </div>
+                  <div className="text-sm sm:text-base font-black text-emerald-950 font-mono mt-0.5">
+                    {new Date(selectedCustomerUnit.warrantyExpiryDate).toLocaleDateString()}
+                  </div>
                 </div>
               </div>
 
@@ -366,22 +374,10 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
                     {selectedCustomerUnit.warrantyRegistration.customerPhone}
                   </div>
                 </div>
-                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl">
-                  <div className="text-slate-400 font-bold text-[10px] uppercase">Customer Email</div>
-                  <div className="text-slate-800 font-medium truncate mt-0.5">
-                    {selectedCustomerUnit.warrantyRegistration.customerEmail || 'N/A'}
-                  </div>
-                </div>
-                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl">
-                  <div className="text-slate-400 font-bold text-[10px] uppercase">Registration Date</div>
+                <div className="col-span-2 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                  <div className="text-slate-400 font-bold text-[10px] uppercase">Activated Date & Time</div>
                   <div className="text-slate-800 font-medium mt-0.5">
                     {new Date(selectedCustomerUnit.warrantyRegistration.registeredAt).toLocaleString()}
-                  </div>
-                </div>
-                <div className="col-span-2 p-3 bg-slate-50 border border-slate-200 rounded-xl">
-                  <div className="text-slate-400 font-bold text-[10px] uppercase">Home / Installation Address</div>
-                  <div className="text-slate-900 font-semibold text-xs mt-0.5">
-                    {selectedCustomerUnit.warrantyRegistration.customerCity || (selectedCustomerUnit.warrantyRegistration as any).customerAddress || 'Registered Installation Address'}
                   </div>
                 </div>
               </div>
