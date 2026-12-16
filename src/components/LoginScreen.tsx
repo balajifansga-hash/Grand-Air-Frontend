@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { GrandAirLogo } from './GrandAirLogo';
-import { Fan, Lock, User, ShieldCheck, ArrowRight, AlertCircle, KeyRound } from 'lucide-react';
+import { ApiService } from '../services/api';
+import { Fan, Lock, User, ShieldCheck, ArrowRight, AlertCircle } from 'lucide-react';
 
 interface LoginScreenProps {
   onLoginSuccess: (userId: string) => void;
@@ -11,34 +12,34 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [rememberMe, setRememberMe] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Default credentials: User ID: admin / Password: grandair2026
-  const DEFAULT_USER = 'admin';
-  const DEFAULT_PASS = 'grandair2026';
-
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
     const cleanUser = userId.trim();
-    const cleanPass = password.trim();
+    const cleanPass = password;
 
-    if (cleanUser === DEFAULT_USER && cleanPass === DEFAULT_PASS) {
-      if (rememberMe) {
-        localStorage.setItem('grand_air_logged_in_user', cleanUser);
-      } else {
-        sessionStorage.setItem('grand_air_logged_in_user', cleanUser);
-      }
-      onLoginSuccess(cleanUser);
-    } else {
-      setError('Invalid User ID or Password. Please check the credentials below.');
+    if (!cleanUser || !cleanPass) {
+      setError('Please enter both User ID and Password.');
+      return;
     }
-  };
 
-  const fillDefaultCredentials = () => {
-    setUserId(DEFAULT_USER);
-    setPassword(DEFAULT_PASS);
-    setError(null);
+    setIsSubmitting(true);
+    try {
+      const result = await ApiService.login(cleanUser, cleanPass);
+      if (result.success && result.token) {
+        ApiService.setAuthToken(result.token, rememberMe);
+        onLoginSuccess(result.user?.username || cleanUser);
+      } else {
+        setError(result.message || 'Invalid User ID or Password.');
+      }
+    } catch {
+      setError('Unable to reach authentication server. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -117,40 +118,17 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
               />
               <span>Remember me</span>
             </label>
-
-            <button
-              type="button"
-              onClick={fillDefaultCredentials}
-              className="text-blue-600 hover:text-blue-700 font-semibold text-xs inline-flex items-center gap-1"
-            >
-              <KeyRound className="w-3.5 h-3.5" />
-              <span>Fill Default Login</span>
-            </button>
           </div>
 
           <button
             type="submit"
-            className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2 transition-all active:scale-[0.99] mt-2"
+            disabled={isSubmitting}
+            className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 disabled:opacity-60 text-white font-bold text-sm shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2 transition-all active:scale-[0.99] mt-2"
           >
-            <span>Sign In to Admin Portal</span>
+            <span>{isSubmitting ? 'Verifying Session...' : 'Sign In to Admin Portal'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
-
-        {/* Credentials Info Helper Card */}
-        <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 text-xs space-y-1.5 text-slate-600">
-          <div className="font-bold text-slate-800 text-[11px] uppercase tracking-wider flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Default Administrator Credentials</span>
-          </div>
-          <div className="flex items-center justify-between font-mono bg-white p-2 rounded-lg border border-slate-200 text-[11px]">
-            <span>User ID: <strong className="text-blue-700">admin</strong></span>
-            <span>Password: <strong className="text-blue-700">grandair2026</strong></span>
-          </div>
-          <p className="text-[10px] text-slate-400">
-            Click "Fill Default Login" above to automatically load these credentials.
-          </p>
-        </div>
       </div>
     </div>
   );

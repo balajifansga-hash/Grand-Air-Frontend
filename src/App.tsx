@@ -14,9 +14,8 @@ import { QRLabelCard } from './components/QRLabelCard';
 import { X } from 'lucide-react';
 
 export const App: React.FC = () => {
-  const [currentUser, setCurrentUser] = useState<string | null>(() => {
-    return localStorage.getItem('grand_air_logged_in_user') || sessionStorage.getItem('grand_air_logged_in_user');
-  });
+  const [currentUser, setCurrentUser] = useState<string | null>(null);
+  const [isCheckingAuth, setIsCheckingAuth] = useState<boolean>(true);
 
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
   const [isBackendConnected, setIsBackendConnected] = useState<boolean>(false);
@@ -75,6 +74,50 @@ export const App: React.FC = () => {
   };
 
   useEffect(() => {
+    // Check if user arrived via scanning a QR code (e.g. ?verify=GA-CF-202611-B01-0001 or ?sn=...)
+    const params = new URLSearchParams(window.location.search);
+    const snParam = params.get('verify') || params.get('sn') || params.get('code');
+    if (snParam) {
+      setVerifySerial(snParam);
+      setCurrentTab('verify');
+    }
+
+    // Remove legacy unauthenticated storage flag and validate real session token with backend
+    localStorage.removeItem('grand_air_logged_in_user');
+    sessionStorage.removeItem('grand_air_logged_in_user');
+
+    let mounted = true;
+    const checkSession = async () => {
+      if (!ApiService.getAuthToken()) {
+        if (mounted) setIsCheckingAuth(false);
+        return;
+      }
+      const session = await ApiService.verifySession();
+      if (!mounted) return;
+      if (session.valid && session.user) {
+        setCurrentUser(session.user.username);
+      } else {
+        ApiService.clearAuthToken();
+        setCurrentUser(null);
+      }
+      setIsCheckingAuth(false);
+    };
+    checkSession();
+
+    const handleUnauthorized = () => {
+      setCurrentUser(null);
+    };
+    window.addEventListener('grand-air-unauthorized', handleUnauthorized);
+
+    return () => {
+      mounted = false;
+      window.removeEventListener('grand-air-unauthorized', handleUnauthorized);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!currentUser) return;
+
     refreshData();
 
     // Live auto-polling every 5 seconds so registrations in customer/electrician tabs reflect instantly!
@@ -87,23 +130,14 @@ export const App: React.FC = () => {
     };
     window.addEventListener('focus', handleFocus);
 
-    // Check if user arrived via scanning a QR code (e.g. ?verify=GA-CF-202611-B01-0001 or ?sn=...)
-    const params = new URLSearchParams(window.location.search);
-    const snParam = params.get('verify') || params.get('sn') || params.get('code');
-    if (snParam) {
-      setVerifySerial(snParam);
-      setCurrentTab('verify');
-    }
-
     return () => {
       clearInterval(pollInterval);
       window.removeEventListener('focus', handleFocus);
     };
-  }, []);
+  }, [currentUser]);
 
-  const handleLogout = () => {
-    localStorage.removeItem('grand_air_logged_in_user');
-    sessionStorage.removeItem('grand_air_logged_in_user');
+  const handleLogout = async () => {
+    await ApiService.logout();
     setCurrentUser(null);
   };
 
@@ -282,6 +316,17 @@ export const App: React.FC = () => {
     );
     setTimeout(() => setBannerToast(null), 4000);
   };
+
+  if (isCheckingAuth && currentTab !== 'verify') {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <div className="text-center space-y-2">
+          <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-xs font-semibold text-slate-500">Verifying admin session...</p>
+        </div>
+      </div>
+    );
+  }
 
   // If not logged in and not viewing verification page from QR scan, show Login Screen
   if (!currentUser && currentTab !== 'verify') {
