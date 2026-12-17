@@ -101,7 +101,8 @@ export const ApiService = {
       const res = await apiFetch('/auth/me', { signal: AbortSignal.timeout(8000) });
       if (!res.ok) return { valid: false };
       const json = await res.json();
-      if (json && json.success && json.user && json.user.role === 'admin') {
+      const staffRoles = ['admin', 'management', 'production', 'quality_control'];
+      if (json && json.success && json.user && staffRoles.includes(json.user.role)) {
         return { valid: true, user: json.user };
       }
       return { valid: false };
@@ -188,8 +189,16 @@ export const ApiService = {
     return json.data;
   },
 
-  async getUnits(params?: { batchId?: string; productId?: string; status?: string; search?: string }) {
-    const query = new URLSearchParams(params as any).toString();
+  async getUnits(params?: { batchId?: string; productId?: string; status?: string; search?: string; page?: number; limit?: number }) {
+    const cleanParams: Record<string, string> = {};
+    if (params) {
+      for (const [k, v] of Object.entries(params)) {
+        if (v !== undefined && v !== null && v !== '') {
+          cleanParams[k] = String(v);
+        }
+      }
+    }
+    const query = new URLSearchParams(cleanParams).toString();
     const res = await apiFetch(`/units${query ? `?${query}` : ''}`);
     if (!res.ok) return null;
     const json = await res.json();
@@ -252,6 +261,24 @@ export const ApiService = {
     const res = await apiFetch(`/units/${encodeURIComponent(serialNumber)}/approve-cashback`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' }
+    });
+    return await res.json();
+  },
+
+  async markCashbackPaid(serialNumber: string, utrNumber: string) {
+    const res = await apiFetch(`/units/${encodeURIComponent(serialNumber)}/mark-paid`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ utrNumber })
+    });
+    return await res.json();
+  },
+
+  async rejectCashback(serialNumber: string, reason: string) {
+    const res = await apiFetch(`/units/${encodeURIComponent(serialNumber)}/reject-cashback`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason })
     });
     return await res.json();
   },

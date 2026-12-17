@@ -120,10 +120,12 @@ export const App: React.FC = () => {
 
     refreshData();
 
-    // Live auto-polling every 5 seconds so registrations in customer/electrician tabs reflect instantly!
+    // Live auto-polling every 15 seconds (paused when tab is hidden)
     const pollInterval = setInterval(() => {
-      refreshData();
-    }, 5000);
+      if (!document.hidden) {
+        refreshData();
+      }
+    }, 15000);
 
     const handleFocus = () => {
       refreshData();
