@@ -311,26 +311,20 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
     }
   };
 
-  // 1-Click Approve & Release ₹50 Cashback to Electrician's UPI
+  // 1-Click Approve Cashback (backend-authoritative, never invents a fake UTR)
   const handleApproveElectricianCashback = async () => {
     if (!searchedUnit) return;
     setIsApprovingCashback(true);
     setElectricianError(null);
 
     try {
-      let utr = `GA-UTR-${Math.floor(100000 + Math.random() * 900000)}`;
-      try {
-        const res = await ApiService.approveElectricianCashback(searchedUnit.serialNumber);
-        if (res && res.success && res.data?.utrNumber) {
-          utr = res.data.utrNumber;
-        }
-      } catch (apiErr) {
-        console.warn('Backend approval fallback to local:', apiErr);
+      const res = await ApiService.approveElectricianCashback(searchedUnit.serialNumber);
+      if (!res || !res.success) {
+        setElectricianError(res?.message || 'Failed to approve cashback on backend.');
+        return;
       }
 
-      // Update storage and state
-      StorageService.approveElectricianCashback(searchedUnit.serialNumber, utr);
-      const approvedClaim = {
+      const updatedClaim = res.data?.electricianClaim || {
         ...(searchedUnit.electricianClaim || {
           electricianName: electricianName || 'Electrician Partner',
           electricianPhone: electricianPhone || 'N/A',
@@ -340,13 +334,12 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
         }),
         status: 'approved' as const,
         redeemStatus: 'approved' as const,
-        utrNumber: utr,
         approvedAt: new Date().toISOString()
       };
 
       setSearchedUnit({
         ...searchedUnit,
-        electricianClaim: approvedClaim as any
+        electricianClaim: updatedClaim as any
       });
       setElectricianSuccess(true);
     } catch (err: any) {
