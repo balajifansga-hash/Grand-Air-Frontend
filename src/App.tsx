@@ -259,66 +259,6 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleResetData = async () => {
-    const ok = window.confirm(
-      '⚠️ RESET MANUFACTURING DATA & QR CODES?\n\n' +
-      '• All manufactured QR code stickers will be deleted (Units: 0)\n' +
-      '• All production batches will be deleted (Batches: 0)\n' +
-      '• The 3 Grand Air Fan Models will PERMANENTLY REMAIN in the catalog\n' +
-      '• Both MongoDB Atlas and local storage will be cleared of test units\n\n' +
-      'Click OK to wipe units and start manufacturing from scratch.'
-    );
-
-    if (!ok) return;
-
-    // 1. Immediately reset in-memory React state in 0ms (UI updates on screen immediately!)
-    const preservedProducts = StorageService.getProducts().map(p => ({
-      ...p,
-      totalManufactured: 0,
-      inStock: 0
-    }));
-
-    setBatches([]);
-    setUnits([]);
-    setProducts(preservedProducts);
-    setAnalytics({
-      totalProducts: preservedProducts.length,
-      totalUnitsManufactured: 0,
-      totalBatches: 0,
-      activeWarrantyCount: 0,
-      qcPassRate: 100,
-      categoryBreakdown: {
-        ceiling_fan: 0,
-        table_fan: 0,
-        pedestal_fan: 0,
-        exhaust_fan: 0,
-        wall_fan: 0,
-        industrial_fan: 0
-      }
-    });
-
-    // 2. Wipe MongoDB Atlas backend first so background polling cannot restore old units
-    let backendCleared = false;
-    try {
-      backendCleared = await ApiService.clearAll();
-    } catch (e) {
-      console.warn('Backend clear warning:', e);
-    }
-
-    // 3. Clear local storage & state
-    StorageService.clearAll();
-    setBatches([]);
-    setUnits([]);
-
-    // 4. Notify user with floating toast
-    setBannerToast(
-      backendCleared
-        ? '🧹 All manufactured QR units and batches cleared from Cloud & Local! 3 Active Air models preserved.'
-        : '⚠️ Local storage cleared, but Cloud database could not be reached. Please retry.'
-    );
-    setTimeout(() => setBannerToast(null), 4000);
-  };
-
   if (isCheckingAuth && currentTab !== 'verify') {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
@@ -342,7 +282,6 @@ export const App: React.FC = () => {
         currentTab={currentTab}
         setCurrentTab={setCurrentTab}
         onOpenQuickProduce={() => handleNavigateToProduction()}
-        onResetData={handleResetData}
         totalManufacturedCount={analytics.totalUnitsManufactured}
         isBackendConnected={isBackendConnected}
         currentUser={currentUser}
