@@ -36,15 +36,15 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const [modelNumber, setModelNumber] = useState('');
   const [category, setCategory] = useState<ProductCategory>('ceiling_fan');
   const [description, setDescription] = useState('');
-  const [electricianAmount, setElectricianAmount] = useState<number>(50);
+  const [electricianAmount, setElectricianAmount] = useState<string>('50');
   const [imageUrl, setImageUrl] = useState('');
   const [sweepMm, setSweepMm] = useState<number>(1200);
   const [bladeCount, setBladeCount] = useState<number>(3);
   const [motorType, setMotorType] = useState('BLDC High Efficiency Copper');
-  const [rpm, setRpm] = useState<number>(380);
-  const [powerWatts, setPowerWatts] = useState<number>(28);
+  const [rpm, setRpm] = useState<string>('380');
+  const [powerWatts, setPowerWatts] = useState<string>('28');
   const [color, setColor] = useState('Matte Black');
-  const [warrantyMonths, setWarrantyMonths] = useState<number>(24);
+  const [warrantyMonths, setWarrantyMonths] = useState<string>('24');
 
   const resetForm = () => {
     setName('');
@@ -52,15 +52,15 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     setModelNumber('');
     setCategory('ceiling_fan');
     setDescription('');
-    setElectricianAmount(50);
+    setElectricianAmount('50');
     setImageUrl('');
     setSweepMm(1200);
     setBladeCount(3);
     setMotorType('BLDC High Efficiency Copper');
-    setRpm(380);
-    setPowerWatts(28);
+    setRpm('380');
+    setPowerWatts('28');
     setColor('Matte Black');
-    setWarrantyMonths(24);
+    setWarrantyMonths('24');
     setEditingProduct(null);
   };
 
@@ -78,15 +78,15 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     setModelNumber(product.modelNumber);
     setCategory(product.category);
     setDescription(product.description);
-    setElectricianAmount(product.electricianAmount !== undefined ? Number(product.electricianAmount) : 50);
+    setElectricianAmount(String(product.electricianAmount !== undefined ? Number(product.electricianAmount) : 50));
     setImageUrl(product.imageUrl);
     setSweepMm(product.specs.sweepMm);
     setBladeCount(product.specs.bladeCount);
     setMotorType(product.specs.motorType);
-    setRpm(product.specs.rpm);
-    setPowerWatts(product.specs.powerWatts);
+    setRpm(String(product.specs.rpm));
+    setPowerWatts(String(product.specs.powerWatts));
     setColor(product.specs.color);
-    setWarrantyMonths(product.specs.warrantyMonths);
+    setWarrantyMonths(String(product.specs.warrantyMonths));
     setIsAddModalOpen(true);
   };
 
@@ -159,19 +159,19 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         modelNumber: editingProduct ? editingProduct.modelNumber : cleanSku,
         category,
         description,
-        electricianAmount: Number(electricianAmount) || 0,
+        electricianAmount: electricianAmount === '' ? 0 : Number(electricianAmount),
         imageUrl: finalImageUrl,
         specs: {
           sweepMm: editingProduct?.specs?.sweepMm ?? (Number(sweepMm) || 1200),
           bladeCount: Number(bladeCount),
           motorType,
-          rpm: Number(rpm),
-          powerWatts: Number(powerWatts),
+          rpm: rpm === '' ? 380 : Number(rpm),
+          powerWatts: powerWatts === '' ? 28 : Number(powerWatts),
           airDeliveryCmm: 220,
           voltage: '220V - 240V ~ 50Hz',
           color,
           hasRemote: false,
-          warrantyMonths: Number(warrantyMonths)
+          warrantyMonths: warrantyMonths === '' ? 24 : Number(warrantyMonths)
         },
         status: 'active' as ProductStatus
       };
@@ -467,7 +467,8 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                     min={0}
                     required
                     value={electricianAmount}
-                    onChange={(e) => setElectricianAmount(Number(e.target.value))}
+                    onChange={(e) => setElectricianAmount(e.target.value)}
+                    placeholder="Enter cashback amount"
                     className="w-full bg-emerald-50/50 border border-emerald-300 rounded-lg p-2.5 text-slate-900 font-mono font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
                   />
                 </div>
@@ -476,8 +477,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                   <label className="block text-slate-700 font-bold mb-1">Speed (RPM)</label>
                   <input
                     type="number"
+                    min={50}
                     value={rpm}
-                    onChange={(e) => setRpm(Number(e.target.value))}
+                    onChange={(e) => setRpm(e.target.value)}
+                    placeholder="Enter RPM"
                     className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
                   />
                 </div>
@@ -486,8 +489,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                   <label className="block text-slate-700 font-bold mb-1">Power Rating (Watts)</label>
                   <input
                     type="number"
+                    min={1}
                     value={powerWatts}
-                    onChange={(e) => setPowerWatts(Number(e.target.value))}
+                    onChange={(e) => setPowerWatts(e.target.value)}
+                    placeholder="Enter watts"
                     className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
                   />
                 </div>
@@ -506,8 +511,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                   <label className="block text-slate-700 font-bold mb-1">Warranty Period (Months)</label>
                   <input
                     type="number"
+                    min={1}
                     value={warrantyMonths}
-                    onChange={(e) => setWarrantyMonths(Number(e.target.value))}
+                    onChange={(e) => setWarrantyMonths(e.target.value)}
+                    placeholder="Enter months"
                     className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
                   />
                 </div>
