@@ -28,6 +28,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   // Form states
   const [name, setName] = useState('');
@@ -65,10 +66,12 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
 
   const openAddModal = () => {
     resetForm();
+    setFormError(null);
     setIsAddModalOpen(true);
   };
 
   const openEditModal = (product: Product) => {
+    setFormError(null);
     setEditingProduct(product);
     setName(product.name);
     setSku(product.sku);
@@ -141,6 +144,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
+    setFormError(null);
 
     try {
       let finalImageUrl = imageUrl || '/active-air-fan.jpg';
@@ -148,16 +152,17 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         finalImageUrl = await compressImage(finalImageUrl);
       }
 
+      const cleanSku = sku.trim() || `GA-${category.substring(0, 2).toUpperCase()}-${Date.now().toString().slice(-4)}`;
       const productPayload = {
-        name,
-        sku: sku || `GA-${category.substring(0, 2).toUpperCase()}-${Date.now().toString().slice(-4)}`,
-        modelNumber: modelNumber || `GA-MODEL-${Date.now().toString().slice(-4)}`,
+        name: name.trim(),
+        sku: cleanSku,
+        modelNumber: editingProduct ? editingProduct.modelNumber : cleanSku,
         category,
         description,
         electricianAmount: Number(electricianAmount) || 0,
         imageUrl: finalImageUrl,
         specs: {
-          sweepMm: Number(sweepMm),
+          sweepMm: editingProduct?.specs?.sweepMm ?? (Number(sweepMm) || 1200),
           bladeCount: Number(bladeCount),
           motorType,
           rpm: Number(rpm),
@@ -175,42 +180,16 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       let resultingProduct: Product | null = null;
 
       if (targetId) {
-        try {
-          if (await ApiService.isBackendOnline()) {
-            const apiRes = await ApiService.updateProduct(targetId, productPayload);
-            if (apiRes) resultingProduct = apiRes;
-          }
-        } catch (err) {
-          console.warn('API update failed:', err);
-        }
-
-        const localRes = StorageService.updateProduct(targetId, productPayload);
-        if (!resultingProduct && localRes) {
-          resultingProduct = localRes;
-        }
-        if (!resultingProduct) {
-          resultingProduct = {
-            ...productPayload,
-            id: targetId,
-            totalManufactured: editingProduct?.totalManufactured || 0,
-            inStock: editingProduct?.inStock || 0,
-            createdAt: editingProduct?.createdAt || new Date().toISOString(),
-            updatedAt: new Date().toISOString()
-          };
+        if (await ApiService.isBackendOnline()) {
+          resultingProduct = await ApiService.updateProduct(targetId, productPayload);
+        } else {
+          resultingProduct = StorageService.updateProduct(targetId, productPayload);
         }
       } else {
-        try {
-          if (await ApiService.isBackendOnline()) {
-            const apiRes = await ApiService.createProduct(productPayload);
-            if (apiRes) resultingProduct = apiRes;
-          }
-        } catch (err) {
-          console.warn('API create failed:', err);
-        }
-
-        const localRes = StorageService.saveProduct(productPayload);
-        if (!resultingProduct && localRes) {
-          resultingProduct = localRes;
+        if (await ApiService.isBackendOnline()) {
+          resultingProduct = await ApiService.createProduct(productPayload);
+        } else {
+          resultingProduct = StorageService.saveProduct(productPayload);
         }
       }
 
@@ -221,8 +200,9 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       } else {
         onProductsUpdated();
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error saving product:', err);
+      setFormError(err?.message || 'Failed to save product. Please check all fields and try again.');
     } finally {
       setIsSaving(false);
     }
@@ -435,6 +415,11 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+              {formError && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                  {formError}
+                </div>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-slate-700 font-bold mb-1">Product Name</label>
@@ -476,17 +461,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 font-bold mb-1">Model Number</label>
-                  <input
-                    type="text"
-                    value={modelNumber}
-                    onChange={(e) => setModelNumber(e.target.value)}
-                    placeholder="Enter model number"
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
-                  />
-                </div>
-
-                <div>
                   <label className="block text-emerald-800 font-bold mb-1">Electrician Cashback Amount (₹) *</label>
                   <input
                     type="number"
@@ -495,16 +469,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                     value={electricianAmount}
                     onChange={(e) => setElectricianAmount(Number(e.target.value))}
                     className="w-full bg-emerald-50/50 border border-emerald-300 rounded-lg p-2.5 text-slate-900 font-mono font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-slate-700 font-bold mb-1">Sweep Diameter (mm)</label>
-                  <input
-                    type="number"
-                    value={sweepMm}
-                    onChange={(e) => setSweepMm(Number(e.target.value))}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
                   />
                 </div>
 
