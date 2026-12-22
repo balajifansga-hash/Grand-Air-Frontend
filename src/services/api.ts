@@ -213,6 +213,8 @@ export const ApiService = {
     inspectorName?: string;
     notes?: string;
     qrMode?: 'both' | 'customer';
+    serialPrefix?: string;
+    startSequence?: number;
   }) {
     const res = await apiFetch('/batches/manufacture', {
       method: 'POST',

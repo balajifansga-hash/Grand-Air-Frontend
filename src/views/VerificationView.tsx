@@ -74,7 +74,7 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
     }
     
     // Extract clean Grand Air serial if embedded in JSON or URL or hash
-    const match = rawInput.match(/GA-[A-Z0-9]{2,4}-\d{6}-B\d{2,4}-\d{3,5}/i);
+    const match = rawInput.match(/(GA-[A-Z0-9]{2,4}-[A-Z0-9]{1,8}-[A-L]-[A-Z0-9]{2,4}-\d{3,5}|GA-[A-Z0-9]{2,4}-\d{6}-B\d{2,4}-\d{3,5})/i);
     const cleanSerial = match ? match[0].toUpperCase() : rawInput.trim().toUpperCase();
 
     // Try backend verification first

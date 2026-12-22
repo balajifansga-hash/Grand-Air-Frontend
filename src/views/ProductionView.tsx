@@ -23,6 +23,32 @@ interface ProductionViewProps {
   preselectedProductId?: string;
 }
 
+function getCatCode(category: string): string {
+  switch (category) {
+    case 'ceiling_fan': return 'CF';
+    case 'table_fan': return 'TF';
+    case 'pedestal_fan': return 'PF';
+    case 'exhaust_fan': return 'EF';
+    case 'wall_fan': return 'WF';
+    case 'industrial_fan': return 'IF';
+    default: return 'CF';
+  }
+}
+
+function buildDefaultSerialPrefix(product?: Product): string {
+  if (!product) return 'GA-CF-AA-A-BK';
+  const now = new Date();
+  const monthCode = String.fromCharCode(65 + now.getMonth()); // A=Jan .. L=Dec
+  const yy = now.getFullYear() % 100;
+  const yearCode = `B${String.fromCharCode(65 + Math.max(0, Math.min(25, yy - 16)))}`;
+  const rawModel = String(product.modelNumber || product.name || 'AA')
+    .replace(/grand\s*air/gi, '')
+    .replace(/[^A-Za-z]/g, '')
+    .toUpperCase();
+  const modelCode = rawModel.slice(0, 2) || 'AA';
+  return `GA-${getCatCode(product.category)}-${modelCode}-${monthCode}-${yearCode}`;
+}
+
 export const ProductionView: React.FC<ProductionViewProps> = ({
   products,
   onBatchCreated,
@@ -34,11 +60,11 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
     preselectedProductId || products[0]?.id || (products[0] as any)?._id || ''
   );
   const [quantity, setQuantity] = useState<number>(5); // default 5 as requested!
-  const [assemblyLine, setAssemblyLine] = useState<string>('Line 1 - Active Air Ceiling Fan Assembly');
-  const [plantLocation, setPlantLocation] = useState<string>('Grand Air Plant #1 - Coimbatore');
-  const [inspectorName, setInspectorName] = useState<string>('K. Rajesh (Lead QC Auditor)');
-  const [notes, setNotes] = useState<string>('Active breeze fan with excellent performance. Tested for 270 CMM air delivery, vibration, and noise.');
   const [qrMode, setQrMode] = useState<'both' | 'customer'>('both');
+  const [serialPrefix, setSerialPrefix] = useState<string>(() =>
+    buildDefaultSerialPrefix(products.find(p => (p.id || (p as any)._id) === (preselectedProductId || products[0]?.id || (products[0] as any)?._id)) || products[0])
+  );
+  const [startSequence, setStartSequence] = useState<string>('1');
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [lastProducedResult, setLastProducedResult] = useState<{
     batch: ManufacturingBatch;
@@ -53,12 +79,20 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
 
   const selectedProduct = products.find(p => (p.id || (p as any)._id) === selectedProductId) || products[0];
 
+  React.useEffect(() => {
+    if (selectedProduct) {
+      setSerialPrefix(buildDefaultSerialPrefix(selectedProduct));
+    }
+  }, [selectedProduct?.id]);
+
   const handleManufacture = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedProduct) return;
 
     setIsGenerating(true);
     const targetProdId = selectedProduct.id || (selectedProduct as any)._id;
+    const cleanPrefix = serialPrefix.trim().toUpperCase().replace(/-+$/, '');
+    const parsedStart = Math.max(1, parseInt(startSequence || '1', 10) || 1);
 
     try {
       const isOnline = await ApiService.isBackendOnline();
@@ -68,21 +102,15 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
         result = await ApiService.manufactureBatch({
           productId: targetProdId,
           quantity: Number(quantity),
-          plantLocation,
-          assemblyLine,
-          inspectorName,
-          notes,
-          qrMode
+          qrMode,
+          serialPrefix: cleanPrefix || undefined,
+          startSequence: parsedStart
         });
       } else {
         result = {
           ...StorageService.manufactureBatch({
             productId: targetProdId,
-            quantity: Number(quantity),
-            plantLocation,
-            assemblyLine,
-            inspectorName,
-            notes
+            quantity: Number(quantity)
           })
         };
         result.batch.qrMode = qrMode;
@@ -96,11 +124,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
       // fallback to local storage
       const result = StorageService.manufactureBatch({
         productId: targetProdId,
-        quantity: Number(quantity),
-        plantLocation,
-        assemblyLine,
-        inspectorName,
-        notes
+        quantity: Number(quantity)
       });
       setLastProducedResult(result);
       onBatchCreated(result.batch, result.units);
@@ -281,70 +305,44 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
               </div>
             </div>
 
-            {/* Step 3: Assembly Line & Quality Control Info */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Assembly Line
+            {/* Step 4: Serial Number Check & Edit */}
+            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  4. Serial Number (Check &amp; Edit)
                 </label>
-                <select
-                  value={assemblyLine}
-                  onChange={(e) => setAssemblyLine(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
-                >
-                  <option value="Line 1 - Active Air Ceiling Fan Assembly">Line 1 - Active Air Ceiling Fan Assembly</option>
-                  <option value="Line 2 - Precision Ceiling Fan Balancing Line">Line 2 - Precision Balancing Line</option>
-                  <option value="Line 3 - Winding & Dynamic Stator Line">Line 3 - Winding & Stator Line</option>
-                </select>
+                <span className="text-[11px] font-mono text-blue-700 font-bold">
+                  {serialPrefix || 'GA-CF-AA-A-BK'}-{String(Math.max(1, parseInt(startSequence || '1', 10) || 1)).padStart(4, '0')}
+                </span>
               </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Plant / Facility Location
-                </label>
-                <input
-                  type="text"
-                  value={plantLocation}
-                  onChange={(e) => setPlantLocation(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Lead QC Inspector Name
-                </label>
-                <input
-                  type="text"
-                  value={inspectorName}
-                  onChange={(e) => setInspectorName(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Quality Audit Stamp
-                </label>
-                <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-lg text-xs text-emerald-700 font-mono font-semibold">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                  <span>QC-PASSED-ISO9001:2015</span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                    Serial Prefix (GA-CAT-MODEL-MONTH[A-L]-YEAR)
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={serialPrefix}
+                    onChange={(e) => setSerialPrefix(e.target.value.toUpperCase())}
+                    placeholder="e.g. GA-TF-TI-A-BL"
+                    className="w-full bg-white border border-slate-300 text-slate-900 rounded-lg px-3 py-2 text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                    Start Number
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={startSequence}
+                    onChange={(e) => setStartSequence(e.target.value.replace(/\D/g, ''))}
+                    placeholder="1"
+                    className="w-full bg-white border border-slate-300 text-slate-900 rounded-lg px-3 py-2 text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                  />
                 </div>
               </div>
-            </div>
-
-            {/* Notes */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">
-                Batch Manufacturing Notes (Optional)
-              </label>
-              <textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                rows={2}
-                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
-                placeholder="Vibration test, winding insulation check, power factor readings..."
-              />
             </div>
 
             {/* Action Submit Button */}
@@ -440,9 +438,13 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
                     Every unit gets a unique tamper-evident serial key + QR code:
                   </p>
                   <div className="font-mono text-slate-800 text-[11px] bg-white p-2.5 rounded-lg border border-slate-200 space-y-1">
-                    <div className="text-blue-700 font-semibold">GA-CF-202611-BXX-0001 (Unit #1)</div>
+                    <div className="text-blue-700 font-semibold">
+                      {(serialPrefix || 'GA-CF-AA-A-BK')}-{String(Math.max(1, parseInt(startSequence || '1', 10) || 1)).padStart(4, '0')} (Unit #1)
+                    </div>
                     <div className="text-slate-400 pl-4">...</div>
-                    <div className="text-blue-700 font-semibold">GA-CF-202611-BXX-000{quantity} (Unit #{quantity})</div>
+                    <div className="text-blue-700 font-semibold">
+                      {(serialPrefix || 'GA-CF-AA-A-BK')}-{String(Math.max(1, parseInt(startSequence || '1', 10) || 1) + Math.max(1, quantity) - 1).padStart(4, '0')} (Unit #{quantity})
+                    </div>
                   </div>
                 </div>
               </div>

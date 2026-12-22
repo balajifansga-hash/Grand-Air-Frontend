@@ -58,10 +58,11 @@ function buildStickerHtml(item: LabelItem, density: A4GridDensity): string {
     `;
   }
 
-  // Electrician sticker: zero wording, ultra-compact QR only
+  // Electrician sticker: compact QR + "Hello Electrician"
   return `
-    <div class="sticker-cell sticker-cell-qr-only">
+    <div class="sticker-cell">
       <div class="qr-wrap">${svgMarkup}</div>
+      <div class="callout-customer" style="color:#047857;">Hello Electrician</div>
     </div>
   `;
 }
