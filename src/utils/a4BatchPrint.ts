@@ -36,8 +36,8 @@ function buildStickerHtml(item: LabelItem, density: A4GridDensity): string {
     ? `${CUSTOMER_VERCEL_URL}/?verify=${encodeURIComponent(unit.serialNumber)}`
     : `${ELECTRICIAN_VERCEL_URL}/?verify=${encodeURIComponent(unit.serialNumber)}`;
 
-  // Very short, compact QR stickers (no batch number, no serial number, no brand headers)
-  const qrSize = density === '20' ? 62 : 76;
+  // Very short, compact QR stickers with serial number below QR
+  const qrSize = density === '20' ? 56 : 70;
   const svgMarkup = renderToStaticMarkup(
     React.createElement(QRCodeSVG, {
       value: qrUrl,
@@ -53,15 +53,17 @@ function buildStickerHtml(item: LabelItem, density: A4GridDensity): string {
     return `
       <div class="sticker-cell">
         <div class="qr-wrap">${svgMarkup}</div>
+        <div class="serial-line">${unit.serialNumber}</div>
         <div class="callout-customer">Hello Customer, Scan for Warranty</div>
       </div>
     `;
   }
 
-  // Electrician sticker: compact QR + "Hello Electrician"
+  // Electrician sticker: compact QR + serial number + "Hello Electrician"
   return `
     <div class="sticker-cell">
       <div class="qr-wrap">${svgMarkup}</div>
+      <div class="serial-line">${unit.serialNumber}</div>
       <div class="callout-customer" style="color:#047857;">Hello Electrician</div>
     </div>
   `;
@@ -255,10 +257,18 @@ export function buildBatchA4Html(
       justify-content: center;
     }
     .callout-customer {
-      font-size: ${density === '20' ? '7px' : '8.5px'};
+      font-size: ${density === '20' ? '6.5px' : '8px'};
       font-weight: 800;
       color: #0f172a;
-      line-height: 1.15;
+      line-height: 1.1;
+    }
+    .serial-line {
+      font-family: monospace;
+      font-size: ${density === '20' ? '6.5px' : '8px'};
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: 0.1px;
+      line-height: 1.1;
     }
     @media print {
       body {
