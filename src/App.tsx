@@ -259,47 +259,6 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleResetData = async () => {
-    const ok = window.confirm(
-      '⚠️ RESET MANUFACTURING DATA & QR CODES?\n\n' +
-      '• All manufactured QR code stickers will be deleted (Units: 0)\n' +
-      '• All production batches will be deleted (Batches: 0)\n' +
-      '• Your Grand Air Fan Models will PERMANENTLY REMAIN in the catalog\n' +
-      '• Both MongoDB Atlas and local storage will be cleared\n\n' +
-      'Click OK to wipe units and start manufacturing from Batch 1.'
-    );
-
-    if (!ok) return;
-
-    let backendCleared = false;
-    try {
-      backendCleared = await ApiService.clearAll();
-    } catch (e) {
-      console.warn('Backend clear warning:', e);
-    }
-
-    if (backendCleared) {
-      StorageService.clearAll();
-      setBatches([]);
-      setUnits([]);
-      setProducts(prev => prev.map(p => ({ ...p, totalManufactured: 0, inStock: 0 })));
-      setAnalytics(prev => ({
-        ...prev,
-        totalUnitsManufactured: 0,
-        totalBatches: 0,
-        activeWarrantyCount: 0,
-        qcPassRate: 100
-      }));
-    }
-
-    setBannerToast(
-      backendCleared
-        ? '🧹 All manufactured QR units and batches cleared! Ready to start fresh from Batch 1.'
-        : '⚠️ Failed to clear Cloud database. Please check connection and try again.'
-    );
-    setTimeout(() => setBannerToast(null), 4000);
-  };
-
   if (isCheckingAuth && currentTab !== 'verify') {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
@@ -323,7 +282,6 @@ export const App: React.FC = () => {
         currentTab={currentTab}
         setCurrentTab={setCurrentTab}
         onOpenQuickProduce={() => handleNavigateToProduction()}
-        onResetData={handleResetData}
         totalManufacturedCount={analytics.totalUnitsManufactured}
         isBackendConnected={isBackendConnected}
         currentUser={currentUser}
