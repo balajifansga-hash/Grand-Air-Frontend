@@ -9,13 +9,15 @@ import {
   FileSpreadsheet, 
   CheckCircle,
   LogOut,
-  UserCheck
+  UserCheck,
+  Trash2
 } from 'lucide-react';
 
 interface NavbarProps {
   currentTab: string;
   setCurrentTab: (tab: string) => void;
   onOpenQuickProduce?: () => void;
+  onResetData?: () => void;
   totalManufacturedCount: number;
   isBackendConnected?: boolean;
   currentUser?: string | null;
@@ -28,7 +30,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   totalManufacturedCount,
   isBackendConnected = true,
   currentUser = 'admin',
-  onLogout
+  onLogout,
+  onResetData
 }) => {
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -103,6 +106,18 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="text-slate-500 font-medium">Units:</span>
               <span className="font-mono font-bold text-slate-900">{totalManufacturedCount}</span>
             </div>
+
+            {/* Clear Manufacturing Data Button */}
+            {onResetData && (
+              <button
+                onClick={onResetData}
+                title="Wipe all manufactured QR units and batches while keeping fan models permanently"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors shadow-xs active:scale-95"
+              >
+                <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+                <span className="hidden sm:inline">Clear QR & Batches</span>
+              </button>
+            )}
 
             {/* User Profile & Sign Out */}
             {currentUser && onLogout && (
