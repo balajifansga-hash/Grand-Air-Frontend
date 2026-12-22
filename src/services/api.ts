@@ -212,6 +212,7 @@ export const ApiService = {
     assemblyLine?: string;
     inspectorName?: string;
     notes?: string;
+    qrMode?: 'both' | 'customer';
   }) {
     const res = await apiFetch('/batches/manufacture', {
       method: 'POST',

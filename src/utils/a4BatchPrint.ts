@@ -29,14 +29,15 @@ interface LabelItem {
   role: 'customer' | 'electrician';
 }
 
-function buildStickerHtml(item: LabelItem, density: A4GridDensity, batchLabel: string): string {
+function buildStickerHtml(item: LabelItem, density: A4GridDensity): string {
   const { unit, role } = item;
   const isCustomer = role === 'customer';
   const qrUrl = isCustomer
     ? `${CUSTOMER_VERCEL_URL}/?verify=${encodeURIComponent(unit.serialNumber)}`
     : `${ELECTRICIAN_VERCEL_URL}/?verify=${encodeURIComponent(unit.serialNumber)}`;
 
-  const qrSize = density === '20' ? 92 : 124;
+  // Very short, compact QR stickers (no batch number, no serial number, no brand headers)
+  const qrSize = density === '20' ? 62 : 76;
   const svgMarkup = renderToStaticMarkup(
     React.createElement(QRCodeSVG, {
       value: qrUrl,
@@ -48,42 +49,37 @@ function buildStickerHtml(item: LabelItem, density: A4GridDensity, batchLabel: s
     })
   );
 
-  const elecAmt = unit.electricianAmount !== undefined ? Number(unit.electricianAmount) : 50;
-  const badgeText = isCustomer ? 'CUSTOMER WARRANTY' : `ELECTRICIAN ₹${elecAmt}`;
-  const badgeColor = isCustomer ? '#1d4ed8' : '#047857';
-  const calloutText = isCustomer ? 'Scan Box QR • 24M Warranty' : `Scan Canopy QR • ₹${elecAmt} UPI`;
+  if (isCustomer) {
+    return `
+      <div class="sticker-cell">
+        <div class="qr-wrap">${svgMarkup}</div>
+        <div class="callout-customer">Hello Customer, Scan for Warranty</div>
+      </div>
+    `;
+  }
 
+  // Electrician sticker: zero wording, ultra-compact QR only
   return `
-    <div class="sticker-cell">
-      <div class="sticker-top">
-        <span class="brand">GRAND AIR</span>
-        <span class="role-badge" style="color:${badgeColor}; border-color:${badgeColor};">${badgeText}</span>
-      </div>
+    <div class="sticker-cell sticker-cell-qr-only">
       <div class="qr-wrap">${svgMarkup}</div>
-      <div class="serial">${unit.serialNumber}</div>
-      <div class="meta-row">
-        <span>${batchLabel}</span>
-        <span>•</span>
-        <span>${unit.verificationCode}</span>
-      </div>
-      <div class="callout" style="color:${badgeColor};">${calloutText}</div>
     </div>
   `;
 }
 
 /**
- * Generates an A4 print-ready HTML document grouped strictly by batch,
- * with dashed cut-lines and exact 4x5 (20/page) or 3x4 (12/page) A4 fit.
+ * Generates an A4 print-ready HTML document grouped by batch,
+ * with dashed cut-lines and ultra-compact short QR stickers.
  */
 export function buildBatchA4Html(
   units: ProductUnit[],
   stickerType: StickerVariant,
   density: A4GridDensity
 ): string {
-  const perPage = density === '20' ? 20 : 12;
-  const cols = density === '20' ? 4 : 3;
-  const rows = density === '20' ? 5 : 4;
-  const cellHeightMm = density === '20' ? 51 : 64;
+  // Compact 6x8 (48/page) or 5x6 (30/page) very short QR layout
+  const cols = density === '20' ? 6 : 5;
+  const rows = density === '20' ? 8 : 6;
+  const perPage = cols * rows;
+  const cellHeightMm = density === '20' ? 31 : 41;
 
   // Group units by batchNumber
   const batchMap = new Map<string, ProductUnit[]>();
@@ -111,7 +107,11 @@ export function buildBatchA4Html(
     for (const unit of sortedUnits) {
       if (stickerType === 'both') {
         labels.push({ unit, role: 'customer' });
-        labels.push({ unit, role: 'electrician' });
+        if (unit.qrMode !== 'customer') {
+          labels.push({ unit, role: 'electrician' });
+        }
+      } else if (stickerType === 'electrician' && unit.qrMode === 'customer') {
+        continue;
       } else {
         labels.push({ unit, role: stickerType });
       }
@@ -120,7 +120,7 @@ export function buildBatchA4Html(
     const totalPagesInBatch = Math.ceil(labels.length / perPage);
     for (let p = 0; p < totalPagesInBatch; p++) {
       const chunk = labels.slice(p * perPage, (p + 1) * perPage);
-      const stickersHtml = chunk.map((item) => buildStickerHtml(item, density, batchLabel)).join('');
+      const stickersHtml = chunk.map((item) => buildStickerHtml(item, density)).join('');
       const typeLabel =
         stickerType === 'customer'
           ? 'Customer Box Warranty'
@@ -235,60 +235,29 @@ export function buildBatchA4Html(
     .sticker-cell {
       border-right: 1px dashed #94a3b8;
       border-bottom: 1px dashed #94a3b8;
-      padding: 2mm;
+      padding: 1.5mm;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
+      gap: 1.2mm;
       text-align: center;
       background: #ffffff;
       overflow: hidden;
     }
-    .sticker-top {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 2px;
-    }
-    .brand {
-      font-size: ${density === '20' ? '7.5px' : '9px'};
-      font-weight: 900;
-      letter-spacing: 0.4px;
-      color: #0f172a;
-    }
-    .role-badge {
-      font-size: ${density === '20' ? '6.5px' : '7.5px'};
-      font-weight: 800;
-      border: 1px solid;
-      border-radius: 3px;
-      padding: 1px 3px;
-      text-transform: uppercase;
-      white-space: nowrap;
+    .sticker-cell-qr-only {
+      padding: 1.5mm;
     }
     .qr-wrap {
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 1mm 0;
     }
-    .serial {
-      font-family: monospace;
-      font-size: ${density === '20' ? '8px' : '9.5px'};
-      font-weight: 900;
-      color: #0f172a;
-      letter-spacing: 0.2px;
-    }
-    .meta-row {
-      font-size: ${density === '20' ? '7px' : '8px'};
-      color: #475569;
-      font-weight: 700;
-      display: flex;
-      gap: 3px;
-    }
-    .callout {
+    .callout-customer {
       font-size: ${density === '20' ? '7px' : '8.5px'};
       font-weight: 800;
+      color: #0f172a;
+      line-height: 1.15;
     }
     @media print {
       body {

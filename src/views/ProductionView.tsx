@@ -38,6 +38,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
   const [plantLocation, setPlantLocation] = useState<string>('Grand Air Plant #1 - Coimbatore');
   const [inspectorName, setInspectorName] = useState<string>('K. Rajesh (Lead QC Auditor)');
   const [notes, setNotes] = useState<string>('Active breeze fan with excellent performance. Tested for 270 CMM air delivery, vibration, and noise.');
+  const [qrMode, setQrMode] = useState<'both' | 'customer'>('both');
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [lastProducedResult, setLastProducedResult] = useState<{
     batch: ManufacturingBatch;
@@ -70,17 +71,22 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
           plantLocation,
           assemblyLine,
           inspectorName,
-          notes
+          notes,
+          qrMode
         });
       } else {
-        result = StorageService.manufactureBatch({
-          productId: targetProdId,
-          quantity: Number(quantity),
-          plantLocation,
-          assemblyLine,
-          inspectorName,
-          notes
-        });
+        result = {
+          ...StorageService.manufactureBatch({
+            productId: targetProdId,
+            quantity: Number(quantity),
+            plantLocation,
+            assemblyLine,
+            inspectorName,
+            notes
+          })
+        };
+        result.batch.qrMode = qrMode;
+        result.units = result.units.map(u => ({ ...u, qrMode }));
       }
 
       setLastProducedResult(result);
@@ -239,6 +245,39 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
                   />
                   <span className="absolute right-3 top-2.5 text-xs text-slate-400">units</span>
                 </div>
+              </div>
+            </div>
+
+            {/* Step 2.5: QR Sticker Mode (Optional Electrician QR) */}
+            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2.5">
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                3. QR Stickers to Generate
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setQrMode('both')}
+                  className={`p-3 rounded-xl border text-left transition-all ${
+                    qrMode === 'both'
+                      ? 'bg-blue-50 border-blue-600 text-blue-900 ring-1 ring-blue-500'
+                      : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <div className="text-xs font-bold">Customer + Electrician QR</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">Generates both warranty &amp; electrician QR</div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setQrMode('customer')}
+                  className={`p-3 rounded-xl border text-left transition-all ${
+                    qrMode === 'customer'
+                      ? 'bg-blue-50 border-blue-600 text-blue-900 ring-1 ring-blue-500'
+                      : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <div className="text-xs font-bold">Customer Only QR</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">Only customer warranty QR (no electrician QR)</div>
+                </button>
               </div>
             </div>
 

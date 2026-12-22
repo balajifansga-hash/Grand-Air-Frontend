@@ -421,15 +421,26 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
         </div>
       ) : (
         <div className="space-y-8">
-          {unitsByBatch.map(([batchNumber, batchUnits]) => (
+          {unitsByBatch.map(([batchNumber, batchUnits]) => {
+            const batchMeta = batches.find((b) => b.batchNumber === batchNumber);
+            const isCustomerOnlyBatch =
+              batchMeta?.qrMode === 'customer' || batchUnits[0]?.qrMode === 'customer';
+            const effectiveBatchStickerType: StickerVariant =
+              isCustomerOnlyBatch && stickerType !== 'customer' ? 'customer' : stickerType;
+            return (
             <div key={batchNumber} className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-100/90 border border-slate-200 px-4 py-2.5 rounded-2xl no-print">
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2.5 flex-wrap">
                   <span className="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-black tracking-wide">
                     {getBatchLabel(batchNumber)}
                   </span>
                   <span className="font-mono text-xs font-bold text-slate-700">{batchNumber}</span>
                   <span className="text-xs text-slate-500">• {batchUnits.length} fans</span>
+                  {isCustomerOnlyBatch && (
+                    <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold">
+                      Customer Only QR
+                    </span>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="relative">
@@ -455,23 +466,25 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
                           <ShieldCheck className="w-4 h-4 text-blue-600" />
                           <span>Customer QR Download</span>
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenDownloadMenu(null);
-                            downloadBatchA4Html(batchUnits, 'electrician', a4Density);
-                          }}
-                          className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-800 hover:bg-emerald-50 hover:text-emerald-700 flex items-center gap-2 cursor-pointer"
-                        >
-                          <Zap className="w-4 h-4 text-emerald-600" />
-                          <span>Electrician QR Download</span>
-                        </button>
+                        {!isCustomerOnlyBatch && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenDownloadMenu(null);
+                              downloadBatchA4Html(batchUnits, 'electrician', a4Density);
+                            }}
+                            className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-800 hover:bg-emerald-50 hover:text-emerald-700 flex items-center gap-2 cursor-pointer"
+                          >
+                            <Zap className="w-4 h-4 text-emerald-600" />
+                            <span>Electrician QR Download</span>
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
                   <button
                     type="button"
-                    onClick={() => openBatchA4PrintWindow(batchUnits, stickerType, a4Density)}
+                    onClick={() => openBatchA4PrintWindow(batchUnits, effectiveBatchStickerType, a4Density)}
                     className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer"
                   >
                     <Printer className="w-3.5 h-3.5" />
@@ -482,7 +495,7 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 print-grid">
                 {batchUnits.flatMap((unit) => {
-                  if (stickerType === 'both') {
+                  if (effectiveBatchStickerType === 'both') {
                     return [
                       <QRLabelCard
                         key={`${unit.id}-cust`}
@@ -503,14 +516,15 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
                     <QRLabelCard
                       key={unit.id}
                       unit={unit}
-                      defaultVariant={stickerType}
-                      onVerify={(u, role) => onNavigateToVerify(`${u.serialNumber}#${(role || stickerType).toUpperCase()}`)}
+                      defaultVariant={effectiveBatchStickerType}
+                      onVerify={(u, role) => onNavigateToVerify(`${u.serialNumber}#${(role || effectiveBatchStickerType).toUpperCase()}`)}
                     />
                   ];
                 })}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

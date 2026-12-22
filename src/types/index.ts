@@ -102,6 +102,7 @@ export interface ProductUnit {
   };
   warrantyExpiryDate: string;
   electricianAmount?: number;
+  qrMode?: 'both' | 'customer';
   notes?: string;
   scannedCount: number;
   lastScannedAt?: string;
@@ -123,6 +124,7 @@ export interface ManufacturingBatch {
   serialRangeStart: string;
   serialRangeEnd: string;
   createdAt: string;
+  qrMode?: 'both' | 'customer';
   unitIds: string[];
 }
 
