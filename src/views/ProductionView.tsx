@@ -259,7 +259,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
                     value={quantity === 0 ? '' : String(quantity)}
                     onChange={(e) => {
                       const digits = e.target.value.replace(/\D/g, '');
-                      setQuantity(digits === '' ? 0 : Math.min(500, parseInt(digits, 10)));
+                      setQuantity(digits === '' ? 0 : Math.min(5000, parseInt(digits, 10)));
                     }}
                     onBlur={() => {
                       if (!quantity || quantity < 1) setQuantity(1);

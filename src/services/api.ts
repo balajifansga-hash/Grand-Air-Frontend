@@ -190,7 +190,7 @@ export const ApiService = {
   },
 
   async getUnits(params?: { batchId?: string; productId?: string; status?: string; search?: string; page?: number; limit?: number }) {
-    const cleanParams: Record<string, string> = {};
+    const cleanParams: Record<string, string> = { limit: '5000' };
     if (params) {
       for (const [k, v] of Object.entries(params)) {
         if (v !== undefined && v !== null && v !== '') {
