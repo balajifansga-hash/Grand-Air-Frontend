@@ -18,6 +18,7 @@ import {
   Layers,
   Download,
   ChevronDown,
+  ChevronUp,
   Zap
 } from 'lucide-react';
 
@@ -45,6 +46,14 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [a4Density, setA4Density] = useState<A4GridDensity>('20');
   const [openDownloadMenu, setOpenDownloadMenu] = useState<string | null>(null);
+  const [expandedBatches, setExpandedBatches] = useState<Record<string, boolean>>({});
+
+  const toggleBatchExpand = (batchNumber: string) => {
+    setExpandedBatches((prev) => ({
+      ...prev,
+      [batchNumber]: !prev[batchNumber]
+    }));
+  };
 
   React.useEffect(() => {
     if (selectedBatchFilter) {
@@ -427,6 +436,9 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
               batchMeta?.qrMode === 'customer' || batchUnits[0]?.qrMode === 'customer';
             const effectiveBatchStickerType: StickerVariant =
               isCustomerOnlyBatch && stickerType !== 'customer' ? 'customer' : stickerType;
+            const isExpanded = !!expandedBatches[batchNumber];
+            const visibleUnits = isExpanded ? batchUnits : batchUnits.slice(0, 4);
+            const hasMore = batchUnits.length > 4;
             return (
             <div key={batchNumber} className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-100/90 border border-slate-200 px-4 py-2.5 rounded-2xl no-print">
@@ -442,7 +454,26 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                  {hasMore && (
+                    <button
+                      type="button"
+                      onClick={() => toggleBatchExpand(batchNumber)}
+                      className="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer"
+                    >
+                      {isExpanded ? (
+                        <>
+                          <ChevronUp className="w-3.5 h-3.5 text-slate-500" />
+                          <span>Show Less</span>
+                        </>
+                      ) : (
+                        <>
+                          <ChevronDown className="w-3.5 h-3.5 text-blue-600" />
+                          <span>Show All ({batchUnits.length})</span>
+                        </>
+                      )}
+                    </button>
+                  )}
                   <div className="relative">
                     <button
                       type="button"
@@ -494,7 +525,7 @@ export const QRStationView: React.FC<QRStationViewProps> = ({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 print-grid">
-                {batchUnits.flatMap((unit) => {
+                {visibleUnits.flatMap((unit) => {
                   if (effectiveBatchStickerType === 'both') {
                     return [
                       <QRLabelCard
