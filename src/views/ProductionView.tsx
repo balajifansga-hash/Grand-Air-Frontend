@@ -46,7 +46,7 @@ function buildDefaultSerialPrefix(product?: Product): string {
     .replace(/[^A-Za-z]/g, '')
     .toUpperCase();
   const modelCode = rawModel.slice(0, 2) || 'AA';
-  return `GA-${getCatCode(product.category)}-${modelCode}-${monthCode}-${yearCode}`;
+  return `GA-${getCatCode(product.category)}-${modelCode}-${monthCode}-${yearCode}-`;
 }
 
 export const ProductionView: React.FC<ProductionViewProps> = ({
@@ -91,7 +91,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
 
     setIsGenerating(true);
     const targetProdId = selectedProduct.id || (selectedProduct as any)._id;
-    const cleanPrefix = serialPrefix.trim().toUpperCase().replace(/-+$/, '');
+    const cleanPrefix = serialPrefix.trim().toUpperCase();
     const parsedStart = Math.max(1, parseInt(startSequence || '1', 10) || 1);
 
     try {
@@ -312,7 +312,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
                   4. Serial Number (Check &amp; Edit)
                 </label>
                 <span className="text-[11px] font-mono text-blue-700 font-bold">
-                  {serialPrefix || 'GA-CF-AA-A-BK'}-{String(Math.max(1, parseInt(startSequence || '1', 10) || 1)).padStart(4, '0')}
+                  {serialPrefix || 'GA-CF-AA-A-BK-'}{String(Math.max(1, parseInt(startSequence || '1', 10) || 1)).padStart(4, '0')}
                 </span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -439,11 +439,11 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
                   </p>
                   <div className="font-mono text-slate-800 text-[11px] bg-white p-2.5 rounded-lg border border-slate-200 space-y-1">
                     <div className="text-blue-700 font-semibold">
-                      {(serialPrefix || 'GA-CF-AA-A-BK')}-{String(Math.max(1, parseInt(startSequence || '1', 10) || 1)).padStart(4, '0')} (Unit #1)
+                      {(serialPrefix || 'GA-CF-AA-A-BK-')}{String(Math.max(1, parseInt(startSequence || '1', 10) || 1)).padStart(4, '0')} (Unit #1)
                     </div>
                     <div className="text-slate-400 pl-4">...</div>
                     <div className="text-blue-700 font-semibold">
-                      {(serialPrefix || 'GA-CF-AA-A-BK')}-{String(Math.max(1, parseInt(startSequence || '1', 10) || 1) + Math.max(1, quantity) - 1).padStart(4, '0')} (Unit #{quantity})
+                      {(serialPrefix || 'GA-CF-AA-A-BK-')}{String(Math.max(1, parseInt(startSequence || '1', 10) || 1) + Math.max(1, quantity) - 1).padStart(4, '0')} (Unit #{quantity})
                     </div>
                   </div>
                 </div>
